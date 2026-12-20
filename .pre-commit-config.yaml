@@ -4,10 +4,13 @@
 # Run manually: pre-commit run --all-files
 
 # Node hooks (prettier, markdownlint) build their own environment with nodeenv:
-# pin a Node LTS here instead of inheriting whatever happens to be on PATH
-# (odd/current Node releases are rejected by npm with EBADENGINE).
+# pin an LTS here instead of inheriting whatever happens to be on PATH. Stay on
+# the Node 22 line: its npm still installs mirrors-prettier's placeholder package
+# from a git URL (npm 11, shipped with Node 23+, refuses it with EALLOWGIT), and
+# 22.24.0 satisfies the engines of the ESLint plugins the markdownlint mirror
+# depends on (^22.22.2 || >=24.15.0).
 default_language_version:
-  node: 24.15.0
+  node: 22.24.0
 
 repos:
   # General file checks

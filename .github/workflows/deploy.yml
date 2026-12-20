@@ -1,5 +1,13 @@
 name: Build & Deploy Resume
 
+# Action majors, kept current (bump these when the upstream major is released):
+#   actions/checkout       v7  https://github.com/actions/checkout/releases
+#   actions/setup-python   v7  https://github.com/actions/setup-python/releases
+#   actions/setup-node     v7  https://github.com/actions/setup-node/releases
+#   peaceiris/actions-gh-pages v4 https://github.com/peaceiris/actions-gh-pages/releases
+# The pinned Node major for the build differs from the one in .pre-commit-config.yaml:
+# the app builds on Node 24, the pre-commit Node hooks stay on Node 22 (npm 10).
+
 on:
   push:
     branches: [main]
@@ -16,10 +24,10 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Python setup and testing
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: |
@@ -28,7 +36,7 @@ jobs:
 
       # The PDFs are rendered with a headless Chromium (Playwright)
       - run: playwright install chromium
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
           cache: "npm"
@@ -64,10 +72,10 @@ jobs:
     env:
       PYTHONPATH: ${{ github.workspace }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Python: Generate CV outputs to dist/
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: |
@@ -76,7 +84,7 @@ jobs:
           python backend/generate.py
 
       # React: Build app (outputs to ../dist, merging with generated files)
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - run: |
@@ -89,10 +97,10 @@ jobs:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
       # Rebuild for deploy (artifacts don't persist across jobs by default)
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - run: |
@@ -102,7 +110,7 @@ jobs:
         env:
           PYTHONPATH: ${{ github.workspace }}
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: "24"
       - run: |
