@@ -49,6 +49,10 @@ cd resume-as-code
 ### 2. Install Dependencies
 
 ```bash
+# Virtualenv (system Python is externally managed on macOS and Debian)
+python3 -m venv venv
+source venv/bin/activate
+
 # Backend (+ the Chromium used to render the PDFs)
 pip install -r backend/requirements.txt
 playwright install chromium
@@ -64,6 +68,10 @@ Or simply:
 ```bash
 make install
 ```
+
+Once `venv/` exists, the other targets (`generate`, `test`, `lint`, `build`)
+use `venv/bin/` automatically; in CI, where dependencies are installed into the
+interpreter itself, they fall back to `python`.
 
 ### 3. Replace the Sample Data
 
@@ -196,18 +204,6 @@ Your resume is now live at: `https://YOUR_USERNAME.github.io/resume-as-code`
 - Complete resume sections: Personal, Summary, Competencies, Experience,
   Education, Certifications, Continuous Training, Languages, Projects
 
-### 🚧 Planned (Roadmap)
-
-- Resume PDF parser (local CLI)
-- Multiple templates
-- Skills proficiency levels
-- Certifications with verification links
-- Timeline visualizations
-- SEO optimization
-- Theme customization UI
-
-See [ROADMAP.md](docs/ROADMAP.md) for details.
-
 ## 🌍 Multi-Language Support
 
 **English is the base language.** Every other language file only contains the
@@ -305,6 +301,9 @@ Adding a language is two data files and one line of frontend code.
    ];
    ```
 
+   Without this block, the interface keeps the English labels: the generators
+   and the frontend fall back to English rather than failing.
+
 4. **Generate and check**: `make generate` writes `cv_de.html`, `cv_de.pdf`
    and both JSON files, and `make test` validates the merge and the schema.
 
@@ -374,7 +373,6 @@ and `web/src/`.
 - [GETTING_STARTED.md](docs/GETTING_STARTED.md) — Detailed setup guide
 - [CV_SCHEMA.md](docs/CV_SCHEMA.md) — Complete YAML structure
 - [FAQ.md](docs/FAQ.md) — Common questions
-- [ROADMAP.md](docs/ROADMAP.md) — Future features
 
 ## 🔄 Workflow Examples
 
@@ -508,7 +506,7 @@ make dev
 
 ```bash
 make help          # Show all available commands
-make install       # Install all dependencies
+make install       # Install all dependencies (creates venv/)
 make generate      # Generate resume outputs (HTML/JSON/PDF)
 make test          # Run test suite
 make dev           # Start development server
@@ -543,7 +541,9 @@ Pre-commit hooks are configured to:
 - Format JavaScript/React code (prettier)
 - Lint Markdown files
 - Check for TODO/FIXME comments
-- Regenerate the public JSON when the data changes
+
+The generated `web/public/cv_<lang>.json` files are not touched by the hooks:
+regenerate them yourself with `make generate` before committing data changes.
 
 ```bash
 # Install pre-commit hooks
@@ -575,7 +575,7 @@ of the layout or language you add.
 - 🌍 **Translations** — Data files plus a labels block (see "Add a Language")
 - 🐛 **Bug fixes** — Quality improvements
 - 📝 **Documentation** — Guides, examples, tutorials
-- ✨ **Features** — From [ROADMAP.md](docs/ROADMAP.md)
+- ✨ **Features** — Propose them in an issue first
 
 ## 📊 Project Status
 

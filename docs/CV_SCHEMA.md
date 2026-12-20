@@ -5,7 +5,9 @@ Complete documentation of the YAML resume data structure
 
 ## Structure Overview
 
-```yaml
+Types are placeholders; the complete, valid examples are further down.
+
+```text
 personal:
   name: string
   title: string

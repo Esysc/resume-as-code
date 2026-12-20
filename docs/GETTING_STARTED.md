@@ -277,7 +277,6 @@ On Linux CI or servers, Playwright may also need system libraries:
 ## Next Steps
 
 - Read [CV_SCHEMA.md](CV_SCHEMA.md) for the data structure
-- Check [ROADMAP.md](ROADMAP.md) for planned features
 - See [FAQ.md](FAQ.md) for common questions
 
 ## Questions?

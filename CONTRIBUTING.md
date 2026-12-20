@@ -166,7 +166,7 @@ playwright install chromium
 
 ```bash
 cd web
-nvm use 24  # Node 20+ also works for local development
+nvm use 24  # the version used by CI and the pre-commit hooks
 npm install
 npm run dev
 ```
