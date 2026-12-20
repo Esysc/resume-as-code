@@ -1,20 +1,21 @@
-# Getting Started with CV as Code
+# Getting Started with Resume as Code
 
-This guide will walk you through setting up your own Resume-as-Code instance.
+This guide walks you through setting up your own Resume-as-Code instance.
 
 ## Prerequisites
 
-- Python 3.9+
-- Node.js 18+
+- Python 3.12+
+- Node.js 20+
 - Git
 - GitHub account
+- A browser for the PDF rendering (installed by Playwright)
 
 ## Step 1: Fork or Clone
 
-### Option A: Fork on GitHub (Recommended for public resume)
+### Option A: Fork on GitHub (Recommended for a public resume)
 
-1. Go to [resume-as-code](https://github.com/YOUR_USERNAME/resume-as-code)
-2. Click **Fork** button
+1. Go to [resume-as-code](https://github.com/Esysc/resume-as-code)
+2. Click **Fork**
 3. Clone your fork:
 
    ```bash
@@ -42,6 +43,9 @@ source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
 pip install -r backend/requirements.txt
+
+# Chromium used to print the PDFs
+playwright install chromium
 ```
 
 ### Frontend
@@ -52,39 +56,57 @@ npm install
 cd ..
 ```
 
-## Step 3: Customize Your CV
+Or, once: `make install`.
 
-Edit `cv-data/cv_en.yml`:
+## Step 3: Replace the Sample Data
+
+The repository ships with placeholder data in `cv-data/cv_en.yml`. Edit it:
 
 ```yaml
 personal:
   name: Your Name
+  title: Senior Engineer
+  headline: Senior Engineer | Cloud Platform
+  location:
+    city: Your City
+    region: Your Country
   email: your.email@example.com
   phone: "+1 (555) 123-4567"
-  location: City, Country
 
-summary: >
-  Your professional summary here...
+summary: >-
+  Your professional profile here...
+
+competency_groups:
+  - id: comp_1
+    title: Cloud & Platform
+    items:
+      - Kubernetes, Terraform, CI/CD pipelines.
 
 experience:
   - id: exp_1
     company: Your Company
-    title: Your Job Title
+    location: Your City
     period: 2020 - Present
-    location: City, Country
-    technologies:
-      - Python
-      - Kubernetes
-    description: >
-      Your accomplishments and responsibilities...
+    title: Your Job Title
+    highlights:
+      - label: Infrastructure & quality
+        text: One responsibility you own, with the teams involved.
+    environment: Python, Kubernetes, AWS
+
+education:
+  - id: edu_1
+    degree: Your Degree
+    institution: Your Institution
+    period: 2018 - 2020
 ```
 
-See [CV_SCHEMA.md](CV_SCHEMA.md) for complete field documentation.
+See [CV_SCHEMA.md](CV_SCHEMA.md) for the complete field reference.
 
 ### Add Other Languages
 
-Edit `cv-data/cv_fr.yml` (French) and `cv-data/cv_it.yml` (Italian)
-following the same format.
+`cv-data/cv_fr.yml` overrides only the translated fields; the UI labels live
+in `backend/translations.yml`. README > "Add a Language" documents the whole
+procedure for any additional language.
 
 ## Step 4: Generate Outputs
 
@@ -92,22 +114,24 @@ following the same format.
 python backend/generate.py
 ```
 
-This creates:
+For every language found in `cv-data/`:
 
-- `dist/cv_en.html` — Static HTML
-- `dist/cv_en.json` — JSON data
-- `dist/cv_en.pdf` — PDF document
+- `dist/cv_en.html` — print-ready HTML
+- `dist/cv_en.pdf` — PDF printed by a headless Chromium
+- `dist/cv_en.json` — full payload (gitignored)
+- `web/public/cv_en.json` — sanitized payload used by the web app
 
-(Plus `_fr` and `_it` variants if you created them)
+`make generate` does the same thing.
 
 ## Step 5: Preview Locally
 
 ```bash
-# Start development server
+# Development server on port 3000
 cd web && npm run dev
 ```
 
-Open <http://localhost:3000> in your browser.
+Open <http://localhost:3000> in your browser. The page reads the generated
+`web/public/cv_<lang>.json`, so run the generator first when you change data.
 
 ## Step 6: Deploy to GitHub Pages
 
@@ -123,21 +147,22 @@ In your repository settings:
 
 ```bash
 git add .
-git commit -m "Initial CV setup"
+git commit -m "Initial resume setup"
 git push origin main
 ```
 
 GitHub Actions will automatically:
 
-1. Generate HTML/JSON/PDF
-2. Build React app
-3. Deploy to GitHub Pages
+1. Run the checks and tests
+2. Generate HTML/JSON/PDF
+3. Build the React app
+4. Deploy `dist/` to GitHub Pages
 
-### 3. View Your CV
+### 3. View Your Resume
 
-Your resume is now live at: `https://YOUR_USERNAME.github.io/resume-as-code`
+Your resume is live at: `https://YOUR_USERNAME.github.io/resume-as-code`
 
-## Workflow: Updating Your CV
+## Workflow: Updating Your Resume
 
 ### 1. Edit YAML
 
@@ -148,7 +173,7 @@ nano cv-data/cv_en.yml
 ### 2. Test Locally
 
 ```bash
-python backend/generate.py
+make generate
 cd web && npm run dev
 ```
 
@@ -160,55 +185,64 @@ git commit -m "Update: Added new project"
 git push origin main
 ```
 
-✅ Your CV is updated automatically!
+✅ Your resume is updated automatically!
 
 ## Creating Role-Specific PDFs (Local)
 
-For targeted job applications, create local branches:
+For targeted job applications, create a local branch:
 
 ```bash
-# Create branch for specific role
-git checkout -b feature/cv-manager
+# Branch for a specific role
+git checkout -b feature/resume-manager
 
-# Edit cv_en.yml to emphasize leadership, mentoring
+# Emphasise leadership and mentoring in cv_en.yml
 nano cv-data/cv_en.yml
 
-# Generate PDF
-python backend/generate.py
+# Regenerate the PDF
+make generate
 
-# Send dist/cv_en.pdf to recruiter
-# Don't push this branch
+# Send dist/cv_en.pdf to the recruiter, keep the branch local
 git checkout main
-git branch -d feature/cv-manager
+git branch -d feature/resume-manager
 ```
+
+`dist/` is gitignored, so the branch never reaches GitHub.
 
 ## Customization
 
 ### Change Colors
 
-Edit `web/src/styles/App.css`:
+`web/src/styles/App.css` and `backend/templates/cv.html` use the same
+variables:
 
 ```css
 :root {
-  --primary: #2563eb;    /* Main color */
-  --secondary: #1e40af;  /* Secondary */
-  --accent: #f97316;     /* Accent */
+  --navy: #1e3a8a;    /* Headings, links, accents */
+  --text: #374151;    /* Body text */
+  --page: #eef2f7;    /* Page background */
+  --card: #ffffff;    /* Content card */
 }
 ```
 
 ### Change Fonts
 
-Edit `web/src/styles/App.css`:
-
 ```css
 body {
-  font-family: 'Your Font', sans-serif;
+  font-family: Helvetica, Arial, sans-serif;
 }
 ```
 
+Set the same rule in the `<style>` block of `backend/templates/cv.html` to
+keep the PDF consistent.
+
 ### Change Layout
 
-Edit `backend/templates/cv.html` (HTML structure) or `web/src/App.jsx` (React layout).
+The layout lives in two places that mirror each other:
+
+- `backend/templates/cv.html` — HTML and PDF
+- `web/src/components/` + `web/src/styles/App.css` — web app
+
+Change a section in both files to keep the print and the web identical.
 
 ## Troubleshooting
 
@@ -222,32 +256,35 @@ pip install -r backend/requirements.txt
 
 Install Node.js from <https://nodejs.org>
 
-### PDF not generating
+### "PDF generation failed" / "Executable doesn't exist"
 
-Check that WeasyPrint is installed:
+The Chromium used to print the PDF is missing:
 
 ```bash
-pip install WeasyPrint
+playwright install chromium
 ```
+
+On Linux CI or servers, Playwright may also need system libraries:
+`playwright install-deps chromium`.
 
 ### Changes not showing
 
-1. Run generator: `python backend/generate.py`
-2. Rebuild frontend: `cd web && npm run build`
+1. Regenerate outputs: `make generate`
+2. Reload the dev server, or rebuild: `cd web && npm run build`
 3. Push to GitHub: `git push`
-4. Wait 30 seconds for GitHub Actions to complete
+4. Wait ~30 seconds for GitHub Actions to finish
 
 ## Next Steps
 
-- Read [CUSTOMIZATION.md](CUSTOMIZATION.md) for advanced styling
+- Read [CV_SCHEMA.md](CV_SCHEMA.md) for the data structure
 - Check [ROADMAP.md](ROADMAP.md) for planned features
-- See [CONTRIBUTING.md](../CONTRIBUTING.md) to contribute
+- See [FAQ.md](FAQ.md) for common questions
 
 ## Questions?
 
-- Open an [Issue](https://github.com/YOUR_USERNAME/resume-as-code/issues)
+- Open an [Issue](https://github.com/Esysc/resume-as-code/issues)
 - Check the [FAQ](FAQ.md)
 
 ---
 
-Happy CV-ing! 🎉
+Happy resume-ing! 🎉

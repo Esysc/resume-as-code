@@ -2,63 +2,88 @@
 
 ## General
 
-**Q: Is CV as Code free?**
+**Q: Is Resume as Code free?**
 A: Yes! It's MIT licensed and open source.
 
 **Q: Can I use it privately?**
-A: Yes. Keep your repo private—only publish the CV.
+A: Yes. Keep the repository private — only the rendered resume is published.
 
 **Q: Do I need to be a developer?**
-A: Not necessarily. Edit YAML files and push to GitHub. No coding required!
+A: Not necessarily. Edit YAML files and push to GitHub. No coding required.
 
-**Q: How do I keep my CV updated?**
-A: Edit `cv-data/cv_en.yml` and push to GitHub. Changes deploy automatically.
+**Q: How do I keep my resume updated?**
+A: Edit `cv-data/cv_en.yml`, run `make generate` to check it locally, then
+push. Changes deploy automatically.
 
 ## Setup
 
-**Q: What if I have errors running generate.py?**
-A: Ensure Python 3.9+ and all dependencies are installed:
+**Q: What if I get errors running `generate.py`?**
+A: Ensure Python 3.12+ and the dependencies are installed, plus the browser
+used to print the PDFs:
 
 ```bash
 pip install -r backend/requirements.txt
+playwright install chromium
 ```
 
 **Q: Can I deploy somewhere other than GitHub Pages?**
-A: Yes! The `dist/` folder is fully static—deploy to Netlify, Vercel, or any host.
+A: Yes! The `dist/` folder is fully static — deploy it to Netlify, Vercel,
+Cloudflare Pages or any static host.
 
-**Q: How do I update the public CV?**
-A: Just push to `main` branch. GitHub Actions auto-deploys.
+**Q: How do I update the public site?**
+A: Push to the `main` branch. GitHub Actions regenerates and deploys.
 
 ## Customization
 
 **Q: How do I change colors?**
-A: Edit `web/src/styles/App.css` and update CSS variables.
+A: Edit the CSS variables (`--navy`, `--text`, `--page`, `--card`) in
+`web/src/styles/App.css` and in the `<style>` block of
+`backend/templates/cv.html`.
 
 **Q: Can I use a custom domain?**
-A: Yes. See GitHub Pages documentation.
+A: Yes. See the GitHub Pages documentation.
 
 **Q: How do I add new sections?**
-A: Add fields to YAML, then update `web/src/App.jsx` and `backend/templates/cv.html`.
+A: Add the field to `backend/parsers/schema.py`, fill it in
+`cv-data/cv_en.yml`, then render it in `backend/templates/cv.html` (print/PDF)
+and in a component under `web/src/components/` (web app).
 
 ## Multi-Language
 
 **Q: How do I add a new language?**
-A: Create `cv-data/cv_XX.yml` (where XX is language code), add translation,
-update language selector in `web/src/App.jsx`.
+A: Add `cv-data/cv_XX.yml` with the fields you want to translate, add a
+matching block in `backend/translations.yml`, then add the language to
+`AVAILABLE_LANGUAGES` in `web/src/utils/cv-data.js`. See README > "Add a
+Language" for the details.
 
-**Q: Do I need to maintain three separate CVs?**
-A: Yes, but they can share structure—just translate the text.
+**Q: Do I need to maintain several separate CVs?**
+A: No. Translation files only contain the fields you translate — the rest is
+inherited from `cv_en.yml`, matched by the `id` of each list item.
+
+**Q: Where do the section titles come from?**
+A: `backend/translations.yml`. They are code, not data, so switching a fork
+to your own language set is a one-file change.
 
 ## PDFs & Exports
 
 **Q: How do I generate role-specific PDFs?**
-A: Create a local Git branch, edit YAML, run `generate.py`, don't push. See [GETTING_STARTED.md](GETTING_STARTED.md#creating-role-specific-pdfs-local).
+A: Create a local Git branch, edit the YAML, run `make generate`, don't push.
+See [GETTING_STARTED.md](GETTING_STARTED.md#creating-role-specific-pdfs-local).
 
 **Q: Can I download the PDF?**
-A: PDF is generated in `dist/cv_en.pdf` during build. Share it from there.
+A: The build writes `dist/cv_en.pdf` (one file per language). The web page
+also offers a "Download PDF" button that prints the page you are reading,
+in your browser.
 
-**Q: Can I add custom fonts to PDF?**
-A: WeasyPrint supports Google Fonts and system fonts. Edit `backend/generators/pdf_generator.py`.
+**Q: Can I add custom fonts to the PDF?**
+A: The PDF is printed by a headless Chromium, so any CSS the browser
+understands works: set `font-family` in `backend/templates/cv.html`, and
+install the font in the environment rendering the PDF.
+
+**Q: My PDF spills onto a second page**
+A: The layout is sized to fit A4 in one page. Trim highlights or the
+`environment` lines of the role that overflow, then run `make test` — it
+asserts the sample data fits one page.
 
 ## Contributing
 
@@ -69,51 +94,61 @@ A: See [CONTRIBUTING.md](../CONTRIBUTING.md).
 A: Templates, translations, documentation, features, bug fixes.
 
 **Q: Can I create a template?**
-A: Absolutely! See Contributing guidelines for details.
+A: Absolutely. `backend/templates/cv.html` is a Jinja2 template, and
+`web/src/components/` mirrors it — contribute both, plus a note in the
+README about the sections it renders.
 
 ## Troubleshooting
 
-**Q: My CV isn't updating on GitHub Pages**
+**Q: My site isn't updating on GitHub Pages**
 A:
 
-1. Check GitHub Actions logs
-2. Ensure changes are pushed to `main`
-3. Wait 30 seconds and refresh browser cache
+1. Check the GitHub Actions logs
+2. Ensure your changes are pushed to `main`
+3. Wait ~30 seconds and refresh the browser cache
 
 **Q: "Module not found" errors**
-A: Install dependencies:
+A: Install the dependencies:
 
 ```bash
 pip install -r backend/requirements.txt
-npm install
+playwright install chromium
+cd web && npm install
 ```
 
-**Q: PDF looks weird**
-A: WeasyPrint doesn't support all CSS. Stick to basic styles. See docs for limitations.
+**Q: "Executable doesn't exist" when generating the PDF**
+A: Playwright's Chromium is missing: `playwright install chromium`.
+
+**Q: The PDF looks different from the web page**
+A: Both come from the same layout, so a difference means a CSS rule is
+print-specific. Compare `web/src/styles/App.css` with the `<style>` block of
+`backend/templates/cv.html`.
 
 **Q: Changes work locally but not on Pages**
 A: Did you commit and push? GitHub Actions only runs on pushes.
 
 ## Best Practices
 
-**Q: How often should I update my CV?**
-A: Treat it like code—commit milestones, promotions, new skills.
+**Q: How often should I update my resume?**
+A: Treat it like code — commit milestones, promotions, new competencies.
 
 **Q: Should I make my repo public?**
-A: Yes! Show the world you use infrastructure-as-code.
-Keep personal data in commits, not published.
+A: The infrastructure is public, the data does not have to be: run the
+pipeline in a private fork. The public JSON never carries your phone, and
+the email is shipped obfuscated.
 
 **Q: What if I change jobs?**
 A: Edit `cv-data/cv_en.yml`:
 
-1. Add new experience entry
-2. Update dates on previous role (change "Present" to end date)
-3. Update summary if needed
+1. Add the new experience entry
+2. Close the previous role (`period` end date instead of "Present")
+3. Update the summary and the headline
 4. Push to GitHub
 
-**Q: Can I use this for portfolio instead of CV?**
-A: Yes! Add projects section and customize layout.
+**Q: Can I use this for a portfolio instead of a CV?**
+A: Yes. Fill `personal_projects`, keep the layout, and the print/PDF gains
+the project column automatically.
 
 ---
 
-Still have questions? [Open an Issue](https://github.com/YOUR_USERNAME/resume-as-code/issues)!
+Still have questions? [Open an Issue](https://github.com/Esysc/resume-as-code/issues)!
