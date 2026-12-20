@@ -459,6 +459,29 @@ Your resume is live at: `https://USERNAME.github.io/resume-as-code`
 The `dist/` folder is fully static — deploy it to Netlify, Vercel, Firebase
 Hosting, S3 + CloudFront, or any static host.
 
+## 🔄 Dependency Updates
+
+Renovate reads `renovate.json` in the repository root: updates are grouped per
+ecosystem, minor and patch bumps merge on their own once CI is green, and the
+Python and Node runtimes stay under manual control. Runs happen inside the
+Monday window set by the `schedule` key.
+
+A web console is not how a repository joins Renovate: it only lists
+repositories that already run it. Attach the repository from GitHub instead.
+
+- One repository: open `<owner>/<repo>/settings/installations` and install it
+  there
+- Fresh install: `https://github.com/apps/renovate/installations/new`, then
+  pick the repositories (choosing "All repositories" also covers repositories
+  created later)
+- Existing install: `https://github.com/settings/installations`, then add the
+  repository to that installation
+
+No paid plan is required for public or private repositories. If nothing shows
+up after the next scheduled window, the app is not installed on the repository;
+if Renovate posts an "Action Required" issue instead, `renovate.json` has a
+configuration error.
+
 ## 🔐 Privacy
 
 - **Private Repo** — Keep the source (and therefore the data) private

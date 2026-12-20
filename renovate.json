@@ -12,7 +12,7 @@
     },
     {
       "description": "Group all Python dependencies",
-      "matchManagers": ["pip_requirements", "pip-compile", "poetry", "pyproject"],
+      "matchManagers": ["pip_requirements", "pep621"],
       "groupName": "python dependencies"
     },
     {
