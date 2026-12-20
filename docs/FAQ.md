@@ -108,13 +108,18 @@ A:
 3. Wait ~30 seconds and refresh the browser cache
 
 **Q: "Module not found" errors**
-A: Install the dependencies:
+A: Install the dependencies, in a virtualenv (system Python is externally
+managed on macOS and Debian):
 
 ```bash
+python3 -m venv venv
+source venv/bin/activate
 pip install -r backend/requirements.txt
 playwright install chromium
 cd web && npm install
 ```
+
+Or run `make install`, then the other targets pick up `venv/bin/` themselves.
 
 **Q: "Executable doesn't exist" when generating the PDF**
 A: Playwright's Chromium is missing: `playwright install chromium`.
@@ -123,6 +128,12 @@ A: Playwright's Chromium is missing: `playwright install chromium`.
 A: Both come from the same layout, so a difference means a CSS rule is
 print-specific. Compare `web/src/styles/App.css` with the `<style>` block of
 `backend/templates/cv.html`.
+
+**Q: The pre-commit prettier hook fails with `npm error code EALLOWGIT`**
+A: Do not raise the Node pin in `.pre-commit-config.yaml`. Its Node hook
+environments need an npm that still installs `mirrors-prettier`'s placeholder
+package from a git URL, which npm 11 (Node 23+) refuses. The app itself builds
+on Node 24; the hooks stay on the Node 22 line.
 
 **Q: Changes work locally but not on Pages**
 A: Did you commit and push? GitHub Actions only runs on pushes.
@@ -146,8 +157,8 @@ A: Edit `cv-data/cv_en.yml`:
 4. Push to GitHub
 
 **Q: Can I use this for a portfolio instead of a CV?**
-A: Yes. Fill `personal_projects`, keep the layout, and the print/PDF gains
-the project column automatically.
+A: Yes. Fill `personal_projects`, keep the layout, and the Projects section
+appears in the print/PDF and in the app automatically.
 
 ---
 

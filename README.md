@@ -564,6 +564,11 @@ GitHub Actions automatically:
 - Validates resume data schema
 - Ensures code quality standards
 
+The workflow pins the current major of every Action it uses, listed in the
+header of `.github/workflows/deploy.yml` with links to their releases. Build
+the app with Node 24 there; the Node hooks inside `.pre-commit-config.yaml`
+stay on the Node 22 line, for the reason documented in [FAQ.md](docs/FAQ.md).
+
 ## 🤝 Contributing
 
 Contributions welcome! Open an issue or a pull request with a short description
