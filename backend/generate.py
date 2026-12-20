@@ -1,12 +1,19 @@
 """Main resume generation script.
 
 Parses YAML CV data and generates HTML, JSON, and PDF outputs.
+
+Every step below catches broadly on purpose: a language that fails to parse,
+or one output format that fails to render, must not abort the other languages
+and formats. The failure is reported and the loop continues.
 """
+
+# pylint: disable=broad-exception-caught
 
 import sys
 from pathlib import Path
 
 # Make the repository root importable: this script is run directly.
+# pylint: disable=wrong-import-position
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from backend.generators.html_generator import generate_html  # noqa: E402

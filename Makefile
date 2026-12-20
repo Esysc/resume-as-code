@@ -55,7 +55,7 @@ clean:
 	find . -type f -name "*.pyc" -delete
 
 lint:
-	$(PYTHON) -m pylint backend/**/*.py
+	$(PYTHON) -m pylint backend hooks
 	cd web && npm run lint
 
 .DEFAULT_GOAL := help

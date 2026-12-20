@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Validate CV YAML files against schema."""
+"""Validate CV YAML files against schema.
+
+Every language is checked and reported before the hook exits, so a failure in
+one file is collected instead of stopping the others.
+"""
+
+# pylint: disable=broad-exception-caught
 
 import sys
 from pathlib import Path
