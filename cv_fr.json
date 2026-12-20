@@ -1,204 +1,177 @@
 {
+  "language": "fr",
+  "ui": {
+    "summary": "Profil",
+    "competencies": "Competencies",
+    "experience": "Experience professionnelle",
+    "education": "Formation",
+    "educationCertifications": "Formation & Certifications",
+    "skills": "Competencies",
+    "projects": "Projects",
+    "recentProjects": "Projects recent",
+    "languages": "Langues",
+    "certifications": "Certifications",
+    "training": "Formation continue",
+    "environment": "Environment",
+    "selectLanguage": "Select language",
+    "downloadPDF": "Download PDF",
+    "contact": "Contact",
+    "contactTitle": "Contact",
+    "contactIntro": "Fill in this form to contact you.",
+    "nameLabel": "Your name",
+    "emailLabel": "Your email",
+    "messageLabel": "Message",
+    "sendLabel": "Send",
+    "mailtoHint": "Opening the email app. If nothing happens, copy/paste the address.",
+    "requiredStatus": "Please fill in your name and your message."
+  },
   "personal": {
     "name": "John Doe",
+    "title": "Senior Engineer",
+    "headline": "Senior Engineer | Cloud Platform & Technical Coordination",
+    "location": {
+      "city": "Your City",
+      "region": "Your Country",
+      "street": null,
+      "postal_code": null
+    },
     "email": "=o2bo5mLk9WZ@=UGeh1GcsVmLj9Wb",
-    "location": "San Francisco, CA, USA",
-    "website": "https://johndoe.dev",
-    "socials": [
-      {
-        "platform": "linkedin",
-        "url": "https://linkedin.com/in/johndoe"
-      },
-      {
-        "platform": "github",
-        "url": "https://github.com/johndoe"
-      }
-    ]
+    "linkedin": "https://www.linkedin.com/in/your-profile",
+    "github": "https://github.com/your-username"
   },
-  "summary": "Ingénieur logiciel full-stack avec 8+ ans d'expérience dans la construction de systèmes scalables. Expertise en infrastructure cloud, DevOps et Python. Passionné par l'infrastructure as code et l'automatisation. Forte expérience de leadership technique et de mentorat des ingénieurs juniors.\n",
+  "summary": "Profil sample. Replace it with two or three lines on your role, your technical domain and the responsibility you hold, so that a recruiter understands immediately what you do and how you work.",
+  "competency_groups": [
+    {
+      "id": "comp_1",
+      "title": "Cloud & Platform",
+      "items": [
+        "Containerisation (Kubernetes, Docker), Infrastructure-as-Code (Terraform, Ansible), CI/CD and GitOps pipelines, hybrid Cloud environments."
+      ]
+    },
+    {
+      "id": "comp_2",
+      "title": "Quality & Observability",
+      "items": [
+        "End-to-end validation, automated testing, metric dashboards, documentation and technical governance."
+      ]
+    }
+  ],
   "experience": [
     {
-      "id": "exp_1",
-      "company": "Tech Corp",
-      "title": "Ingénieur Logiciel Senior",
-      "period": "2021 - Present",
-      "location": "San Francisco, CA",
-      "technologies": [
-        "Python",
-        "Kubernetes",
-        "AWS",
-        "PostgreSQL",
-        "GitOps"
+      "title": "Senior Platform Engineer",
+      "company": "Example Cloud SA",
+      "location": "Your City",
+      "period": "Since January 2025",
+      "description": null,
+      "highlights": [
+        {
+          "text": "Sample highlight. Describe one responsibility you own, with the teams involved and the standard you set.",
+          "label": "Infrastructure & quality"
+        },
+        {
+          "text": "Sample highlight. Describe one measurable outcome, with the tooling used and the impact on the platform.",
+          "label": "Observability"
+        },
+        {
+          "text": "Highlight sample. Describe one responsibility you own, with the teams involved and the standard you set.",
+          "label": "Infrastructure & Quality"
+        },
+        {
+          "text": "Highlight sample. Describe one measurable outcome, with the tooling used and the impact on the platform.",
+          "label": "Observability"
+        }
       ],
-      "description": "Dirigé l'architecture et la mise en œuvre d'une plateforme de microservices servant 10 millions d'utilisateurs. Conçu et construit une infrastructure Kubernetes réduisant les temps de déploiement de 60 %. Mentoré une équipe de 4 ingénieurs juniors. Établi des pipelines de test automatisés et CI/CD utilisant GitHub Actions. Réduit la latence du système de 40 %.\n"
+      "environment": "Kubernetes, Python, Grafana, Prometheus, AWS, GitLab, GitOps",
+      "technologies": []
     },
     {
-      "id": "exp_2",
-      "company": "StartupXYZ",
-      "title": "Ingénieur Logiciel",
-      "period": "2018 - 2021",
-      "location": "Palo Alto, CA",
-      "technologies": [
-        "Python",
-        "React",
-        "Docker",
-        "GCP"
+      "title": "Cloud System Engineer",
+      "company": "Example Services SA",
+      "location": "Your City",
+      "period": "2021 - 2024",
+      "description": null,
+      "highlights": [
+        {
+          "text": "Sample highlight. Describe the migration you led, from the architecture you inherited to the one you delivered.",
+          "label": "Modernisation"
+        },
+        {
+          "text": "Sample highlight. Describe how secrets and access are handled inside the deployment pipelines.",
+          "label": "Security & data protection"
+        },
+        {
+          "text": "Highlight sample. Describe the migration you led, from the architecture inherited to the one delivered.",
+          "label": "Modernisation"
+        },
+        {
+          "text": "Highlight sample. Describe how secrets and access are handled inside the deployment pipelines.",
+          "label": "Security & data protection"
+        }
       ],
-      "description": "Construit des services backend traitant 100 000 demandes par jour. Conçu et implémenté un pipeline de données en temps réel utilisant Apache Kafka. Développé des composants React frontend utilisés par 50 000+ utilisateurs. Implémenté l'infrastructure-as-code utilisant Terraform.\n"
-    },
-    {
-      "id": "exp_3",
-      "company": "DataSoft",
-      "title": "Ingénieur Logiciel Junior",
-      "period": "2016 - 2018",
-      "location": "Mountain View, CA",
-      "technologies": [
-        "Python",
-        "MySQL",
-        "Linux"
-      ],
-      "description": "Développé des applications web Python pour la plateforme d'analyse de données. Optimisé les requêtes de base de données réduisant les temps de réponse de 70 %. Implémenté des tests automatisés augmentant la couverture de test à 85 %.\n"
+      "environment": "Azure, Terraform, Ansible, Linux",
+      "technologies": []
     }
   ],
   "education": [
     {
-      "id": "edu_1",
-      "degree": "Licence en Informatique",
-      "school": "University of California, Berkeley",
-      "graduation_year": 2016,
-      "description": "Cours pertinents : Systèmes distribués, Algorithmes, Systèmes d'exploitation, Systèmes de bases de données, Génie logiciel.\n"
-    },
-    {
-      "id": "edu_2",
-      "degree": "Master en Génie Logiciel",
-      "school": "Amazon Web Services",
-      "graduation_year": 2022,
-      "description": "Focus sur l'architecture logicielle, les pratiques DevOps et l'infrastructure cloud. Projet de thèse sur l'automatisation de l'infrastructure.\n"
+      "degree": "Sample Degree",
+      "institution": "Example Institution",
+      "location": "Your City",
+      "period": "2006 - 2007",
+      "description": "Description sample of the field and of the duration of the studies."
     }
   ],
   "skills": [
+    "Cloud & Platform",
+    "Quality & Observability",
+    "Infrastructure as Code (Terraform, Ansible)",
+    "CI/CD & GitOps",
+    "Secure secrets management"
+  ],
+  "languages": [
     {
-      "category": "Backend & Infrastructure",
-      "items": [
-        "Python",
-        "Kubernetes",
-        "Docker",
-        "Terraform",
-        "AWS",
-        "GCP",
-        "Linux"
-      ]
+      "id": "lang_en",
+      "language": "English",
+      "level": "C2"
     },
     {
-      "category": "Databases & Streaming",
-      "items": [
-        "PostgreSQL",
-        "MySQL",
-        "Apache Kafka",
-        "Redis"
-      ]
-    },
-    {
-      "category": "Frontend",
-      "items": [
-        "React",
-        "JavaScript",
-        "HTML/CSS",
-        "Tailwind CSS"
-      ]
-    },
-    {
-      "category": "DevOps & Tools",
-      "items": [
-        "GitHub Actions",
-        "Jenkins",
-        "GitOps",
-        "Prometheus",
-        "ELK Stack"
-      ]
+      "id": "lang_fr",
+      "language": "French",
+      "level": "C1"
     }
   ],
   "certifications": [
     {
       "id": "cert_1",
-      "title": "AWS Certified Solutions Architect - Professional",
-      "issuer": "Amazon Web Services",
-      "issued_date": "2022-06-15",
-      "expires_date": "2025-06-15"
-    },
-    {
-      "id": "cert_2",
-      "title": "Kubernetes Application Developer (CKAD)",
-      "issuer": "Cloud Native Computing Foundation",
-      "issued_date": "2021-09-20",
-      "expires_date": "2024-09-20"
+      "name": "Sample Certification",
+      "issuer": "Example Issuer",
+      "date": "Issued in 2023"
     }
   ],
-  "languages": [
+  "continuous_training": [
     {
-      "name": "English",
-      "level": "Native"
-    },
-    {
-      "name": "Spanish",
-      "level": "Intermediate"
-    },
-    {
-      "name": "Mandarin",
-      "level": "Basic"
+      "id": "train_1",
+      "name": "Sample Course",
+      "issuer": "Example Issuer",
+      "date": "2023"
     }
   ],
-  "projects": [
+  "personal_projects": [
     {
       "id": "proj_1",
-      "title": "Opérateur Kubernetes Open Source",
-      "technologies": [
-        "Go",
-        "Kubernetes",
-        "Docker"
-      ],
-      "description": "Créé un opérateur Kubernetes open-source pour la gestion automatisée des bases de données. 10k+ téléchargements. Publié dans les Helm Charts.\n",
-      "url": "https://github.com/example/db-operator"
+      "name": "Your Project",
+      "description": "Description sample of what the project does and of who uses it.",
+      "date": "2025",
+      "repository": "https://github.com/your-username/your-project",
+      "technologies": []
     },
     {
       "id": "proj_2",
-      "title": "Outil CLI Python pour l'Infrastructure",
-      "technologies": [
-        "Python",
-        "Click",
-        "AWS SDK"
-      ],
-      "description": "Construit un outil CLI pour l'automatisation de l'infrastructure, utilisé par 200+ développeurs. Prend en charge AWS, GCP et Kubernetes.\n",
-      "url": "https://github.com/example/infra-cli"
+      "name": "Another Project",
+      "description": "Description sample of the problem this project helps to solve.",
+      "date": "2025",
+      "repository": "https://github.com/your-username/another-project",
+      "technologies": []
     }
-  ],
-  "translations": {
-    "en": {
-      "experience": "Experience",
-      "education": "Education",
-      "skills": "Skills",
-      "projects": "Projects",
-      "certifications": "Certifications",
-      "summary": "Summary",
-      "languages": "Languages"
-    },
-    "fr": {
-      "experience": "Expérience",
-      "education": "Éducation",
-      "skills": "Compétences",
-      "projects": "Projets",
-      "certifications": "Certifications",
-      "summary": "Résumé",
-      "languages": "Langues"
-    },
-    "it": {
-      "experience": "Esperienze",
-      "education": "Istruzione",
-      "skills": "Competenze",
-      "projects": "Progetti",
-      "certifications": "Certificazioni",
-      "summary": "Riassunto",
-      "languages": "Lingue"
-    }
-  }
+  ]
 }
