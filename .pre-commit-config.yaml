@@ -70,7 +70,7 @@ repos:
     hooks:
       - id: markdownlint-cli2
         types: [markdown]
-        args: ["--config=.markdownlint.jsonc", "--fix"]
+        args: ["--config", ".markdownlint.jsonc", "--fix"]
         exclude: ^dist/
 
 # Custom local hooks
