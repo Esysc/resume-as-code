@@ -1,9 +1,9 @@
-# Makefile for CV as Code
+# Makefile for Resume-as-Code
 
-.PHONY: help install dev build test clean generate
+.PHONY: help install dev build test clean generate lint
 
 help:
-	@echo "CV as Code - Development Tasks"
+	@echo "Resume-as-Code - Development Tasks"
 	@echo ""
 	@echo "Usage: make [target]"
 	@echo ""
@@ -19,6 +19,7 @@ help:
 
 install:
 	pip install -r backend/requirements.txt
+	playwright install chromium
 	pip install -U pylint
 	cd web && npm install
 

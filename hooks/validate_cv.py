@@ -13,7 +13,16 @@ def main():
     """Validate all CV YAML files."""
     script_dir = Path(__file__).parent
     cv_data_dir = script_dir.parent / "cv-data"
-    languages = ["en", "fr", "it"]
+    # One file per language: cv_en.yml, cv_fr.yml, ...
+    languages = sorted(
+        path.stem.split("_")[1]
+        for path in cv_data_dir.glob("cv_*.yml")
+        if "_" in path.stem
+    )
+
+    if not languages:
+        print("No CV file found (expected cv-data/cv_<lang>.yml)")
+        sys.exit(1)
 
     errors: list[str] = []
 

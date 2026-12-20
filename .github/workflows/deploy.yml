@@ -25,6 +25,9 @@ jobs:
       - run: |
           pip install -r backend/requirements.txt
           pip install pytest pre-commit pylint
+
+      # The PDFs are rendered with a headless Chromium (Playwright)
+      - run: playwright install chromium
       - uses: actions/setup-node@v6
         with:
           node-version: "20"
@@ -69,6 +72,7 @@ jobs:
           python-version: "3.12"
       - run: |
           pip install -r backend/requirements.txt
+          playwright install chromium
           python backend/generate.py
 
       # React: Build app (outputs to ../dist, merging with generated files)
@@ -93,6 +97,7 @@ jobs:
           python-version: "3.12"
       - run: |
           pip install -r backend/requirements.txt
+          playwright install chromium
           python backend/generate.py
         env:
           PYTHONPATH: ${{ github.workspace }}
