@@ -1,12 +1,13 @@
-"""YAML parser for CV data."""
+"""YAML parser for CV data and UI translations."""
 
+from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, Dict, List
 
 import yaml
 
 
-def parse_cv_file(filepath: str) -> dict[str, Any]:
+def parse_cv_file(filepath: str) -> Dict[str, Any]:
     """Parse CV YAML file.
 
     Args:
@@ -20,7 +21,7 @@ def parse_cv_file(filepath: str) -> dict[str, Any]:
     return data or {}
 
 
-def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+def deep_merge(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
     """Deep merge override into base dict.
 
     Lists are merged by matching 'id' field if present.
@@ -32,7 +33,7 @@ def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
     Returns:
         Merged dictionary
     """
-    result = base.copy()
+    result = deepcopy(base)
 
     for key, value in override.items():
         if key in result:
@@ -49,7 +50,7 @@ def deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]
     return result
 
 
-def merge_lists_by_id(base_list: list[Any], override_list: list[Any]) -> list[Any]:
+def merge_lists_by_id(base_list: List[Any], override_list: List[Any]) -> List[Any]:
     """Merge two lists by matching 'id' field.
 
     Args:
@@ -81,10 +82,15 @@ def merge_lists_by_id(base_list: list[Any], override_list: list[Any]) -> list[An
         else:
             result.append(item)
 
+    # Append items that only exist in the override list
+    for override_item in override_list:
+        if isinstance(override_item, dict) and override_item.get("id") not in base_by_id:
+            result.append(deepcopy(override_item))
+
     return result
 
 
-def parse_cv_with_base(filepath: str, base_lang: str = "en") -> dict[str, Any]:
+def parse_cv_with_base(filepath: str, base_lang: str = "en") -> Dict[str, Any]:
     """Parse CV file with English as base and merge overrides.
 
     Args:
@@ -95,7 +101,7 @@ def parse_cv_with_base(filepath: str, base_lang: str = "en") -> dict[str, Any]:
         Merged CV data dictionary
     """
     path = Path(filepath)
-    lang = path.stem.replace("cv_", "")
+    lang = get_language_from_filename(filepath)
 
     # If it's the base language, just return it
     if lang == base_lang:
@@ -110,3 +116,46 @@ def parse_cv_with_base(filepath: str, base_lang: str = "en") -> dict[str, Any]:
 
     # Merge
     return deep_merge(base_data, override_data)
+
+
+def get_language_from_filename(filepath: str) -> str:
+    """Extract the language code from a CV filename (cv_en.yml -> "en").
+
+    Args:
+        filepath: Path to the YAML file
+
+    Returns:
+        Language code (defaults to "en")
+    """
+    stem = Path(filepath).stem
+
+    if "_" in stem:
+        return stem.split("_")[-1]
+
+    return "en"
+
+
+def load_translations(translations_file: str = None) -> Dict[str, Dict[str, Any]]:
+    """Load UI translation strings from backend/translations.yml.
+
+    Args:
+        translations_file: Optional path to a translations file
+
+    Returns:
+        Dictionary with structure: {language: {"sections": {...}, "fields": {...}}}
+    """
+    if translations_file is None:
+        translations_file = str(Path(__file__).resolve().parent.parent / "translations.yml")
+
+    path = Path(translations_file)
+
+    if not path.exists():
+        raise FileNotFoundError(f"Translations file not found: {translations_file}")
+
+    with open(path, "r", encoding="utf-8") as f:
+        try:
+            translations = yaml.safe_load(f) or {}
+        except yaml.YAMLError as e:
+            raise ValueError(f"Error parsing translations file: {e}") from e
+
+    return translations

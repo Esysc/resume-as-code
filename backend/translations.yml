@@ -1,0 +1,81 @@
+# UI labels: the single source of truth for both the print template and
+# the web app (the JSON generator flattens them into the `ui` object).
+# Add one top-level block per language - see README > "Add a language".
+# French section names follow the French CV conventions
+# (Profil / Experience professionnelle / Formation / Competencies / Langues).
+
+en:
+  sections:
+    summary: Summary
+    competency_groups: Skills & Competencies
+    experiences: Work Experience
+    education: Education
+    education_certifications: Education & Certifications
+    skills: Skills
+    projects: Projects
+    recent_projects: Recent Projects
+    languages: Languages
+    certifications: Certifications
+    continuous_training: Continuous Training
+    continuous_training_title: Continuous Training
+  fields:
+    email: Email
+    phone: Phone
+    location: Location
+    linkedin: LinkedIn
+    github: GitHub
+    issuer: Issuer
+    date: Date
+    level: Level
+    repository: GitHub
+    environment: Environment
+    select_language: Select language
+    download_pdf: Download PDF
+  contact:
+    contact: Contact
+    contact_title: Contact
+    contact_intro: Fill in this form to get in touch.
+    name_label: Your name
+    email_label: Your email
+    message_label: Message
+    send_label: Send
+    mailto_hint: Opening your email app. If nothing happens, copy/paste the address.
+    required_status: Please fill in your name and your message.
+
+fr:
+  sections:
+    summary: Profil
+    competency_groups: Competencies
+    experiences: Experience professionnelle
+    education: Formation
+    education_certifications: Formation & Certifications
+    skills: Competencies
+    projects: Projects
+    recent_projects: Projects recent
+    languages: Langues
+    certifications: Certifications
+    continuous_training: Formation continue
+    continuous_training_title: Formation continue
+  fields:
+    email: Email
+    phone: Téléphone
+    location: Localisation
+    linkedin: LinkedIn
+    github: GitHub
+    issuer: Issuer
+    date: Date
+    level: Level
+    repository: GitHub
+    environment: Environment
+    select_language: Select language
+    download_pdf: Download PDF
+  contact:
+    contact: Contact
+    contact_title: Contact
+    contact_intro: Fill in this form to contact you.
+    name_label: Your name
+    email_label: Your email
+    message_label: Message
+    send_label: Send
+    mailto_hint: Opening the email app. If nothing happens, copy/paste the address.
+    required_status: Please fill in your name and your message.

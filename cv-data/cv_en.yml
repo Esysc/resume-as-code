@@ -1,161 +1,110 @@
+# Sample resume data - placeholder values, replace them with your own.
+# This is the base language file: every other language file only overrides
+# the fields that need translating (see cv_fr.yml).
+
 personal:
   name: John Doe
   email: john.doe@example.com
-  phone: "+1 (555) 123-4567"
-  location: San Francisco, CA, USA
-  birth_date: 1990-05-15
-  website: https://johndoe.dev
-  socials:
-    - platform: linkedin
-      url: https://linkedin.com/in/johndoe
-    - platform: github
-      url: https://github.com/johndoe
+  phone: +41 00 000 00 00
+  location:
+    city: Your City
+    region: Your Country
+  linkedin: https://www.linkedin.com/in/your-profile
+  github: https://github.com/your-username
+  title: Senior Engineer
+  headline: Senior Engineer | Cloud Platform & Technical Coordination
 
-summary: >
-  Full-stack software engineer with 8+ years of experience building scalable systems.
-  Expertise in cloud infrastructure, DevOps, and Python. Passionate about infrastructure
-  as code and automation. Strong track record of leading technical initiatives and
-  mentoring junior engineers.
+summary: >-
+  Sample summary. Replace it with two or three lines about your role, your
+  technical domain and the kind of responsibility you hold, so that a recruiter
+  understands in a few seconds what you do and how you work.
+
+competency_groups:
+  - id: comp_1
+    title: Cloud & Platform
+    items:
+      - Containerisation (Kubernetes, Docker), Infrastructure-as-Code (Terraform,
+        Ansible), CI/CD and GitOps pipelines, hybrid Cloud environments.
+
+  - id: comp_2
+    title: Quality & Observability
+    items:
+      - End-to-end validation, automated testing, metric dashboards,
+        documentation and technical governance.
 
 experience:
   - id: exp_1
-    company: Tech Corp
-    location: San Francisco, CA
-    period: 2021 - Present
-    title: Senior Software Engineer
-    technologies:
-      - Python
-      - Kubernetes
-      - AWS
-      - PostgreSQL
-      - GitOps
-    description: >
-      Led architecture and implementation of microservices platform serving 10M+ users.
-      Designed and built Kubernetes infrastructure reducing deployment times by 60%.
-      Mentored team of 4 junior engineers. Established automated testing and CI/CD pipelines
-      using GitHub Actions. Reduced system latency by 40% through optimization work.
+    company: Example Cloud SA
+    location: Your City
+    period: Since January 2025
+    title: Senior Platform Engineer
+    highlights:
+      - label: Infrastructure & quality
+        text: Sample highlight. Describe one responsibility you own, with the
+          teams involved and the standard you set.
+      - label: Observability
+        text: Sample highlight. Describe one measurable outcome, with the
+          tooling used and the impact on the platform.
+    environment: Kubernetes, Python, Grafana, Prometheus, AWS, GitLab, GitOps
 
   - id: exp_2
-    company: StartupXYZ
-    location: Palo Alto, CA
-    period: 2018 - 2021
-    title: Software Engineer
-    technologies:
-      - Python
-      - React
-      - Docker
-      - GCP
-    description: >
-      Built backend services handling 100k requests/day. Designed and implemented
-      real-time data pipeline using Apache Kafka. Developed React frontend components
-      used by 50k+ users. Implemented infrastructure-as-code using Terraform,
-      reducing provisioning time from days to minutes.
-
-  - id: exp_3
-    company: DataSoft
-    location: Mountain View, CA
-    period: 2016 - 2018
-    title: Junior Software Engineer
-    technologies:
-      - Python
-      - MySQL
-      - Linux
-    description: >
-      Developed Python backend services for analytics platform. Optimized database
-      queries reducing query times by 70%. Implemented automated testing increasing
-      code coverage to 85%. Participated in on-call rotation and resolved production
-      incidents.
+    company: Example Services SA
+    location: Your City
+    period: 2021 - 2024
+    title: Cloud System Engineer
+    highlights:
+      - label: Modernisation
+        text: Sample highlight. Describe the migration you led, from the
+          architecture you inherited to the one you delivered.
+      - label: Security & data protection
+        text: Sample highlight. Describe how secrets and access are handled inside
+          the deployment pipelines.
+    environment: Azure, Terraform, Ansible, Linux
 
 education:
   - id: edu_1
-    degree: Bachelor of Science in Computer Science
-    school: University of California, Berkeley
-    graduation_year: 2016
-    description: >
-      Relevant coursework: Distributed Systems, Algorithms, Operating Systems,
-      Database Systems, Software Engineering.
-
-  - id: edu_2
-    degree: AWS Certified Solutions Architect - Professional
-    school: Amazon Web Services
-    graduation_year: 2022
-    description: >
-      Certification in AWS architecture and design. Hands-on experience with EC2,
-      RDS, S3, Lambda, and other AWS services.
+    institution: Example Institution
+    location: Your City
+    period: 2006 - 2007
+    degree: Sample Degree
+    description: Sample description of the field and the duration of the studies.
 
 skills:
-  - category: Backend & Infrastructure
-    items:
-      - Python
-      - Kubernetes
-      - Docker
-      - Terraform
-      - AWS
-      - GCP
-      - Linux
+  - Cloud & Platform
+  - Quality & Observability
+  - Infrastructure as Code (Terraform, Ansible)
+  - CI/CD & GitOps
+  - Secure secrets management
 
-  - category: Databases & Streaming
-    items:
-      - PostgreSQL
-      - MySQL
-      - Apache Kafka
-      - Redis
+personal_projects:
+  - id: proj_1
+    repository: https://github.com/your-username/your-project
+    date: '2025'
+    name: Your Project
+    description: Sample description of what the project does and who uses it.
 
-  - category: Frontend
-    items:
-      - React
-      - JavaScript
-      - HTML/CSS
-      - Tailwind CSS
+  - id: proj_2
+    repository: https://github.com/your-username/another-project
+    date: '2025'
+    name: Another Project
+    description: Sample description of the problem this project helps to solve.
 
-  - category: DevOps & Tools
-    items:
-      - GitHub Actions
-      - Jenkins
-      - GitOps
-      - Prometheus
-      - ELK Stack
+languages:
+  - id: lang_en
+    language: English
+    level: C2
+  - id: lang_fr
+    language: French
+    level: C1
 
 certifications:
   - id: cert_1
-    title: AWS Certified Solutions Architect - Professional
-    issuer: Amazon Web Services
-    issued_date: 2022-06-15
-    expires_date: 2025-06-15
+    issuer: Example Issuer
+    date: Issued in 2023
+    name: Sample Certification
 
-  - id: cert_2
-    title: Kubernetes Application Developer (CKAD)
-    issuer: Cloud Native Computing Foundation
-    issued_date: 2021-09-20
-    expires_date: 2024-09-20
-
-languages:
-  - name: English
-    level: Native
-  - name: Spanish
-    level: Intermediate
-  - name: Mandarin
-    level: Basic
-
-projects:
-  - id: proj_1
-    title: Open Source Kubernetes Operator
-    description: >
-      Created open-source Kubernetes operator for automated database management.
-      10k+ downloads. Published in Helm Charts.
-    technologies:
-      - Go
-      - Kubernetes
-      - Docker
-    url: "https://github.com/example/db-operator"
-
-  - id: proj_2
-    title: Python CLI Tool for Infrastructure
-    description: >
-      Built CLI tool for infrastructure automation, used by 200+ developers.
-      Supports AWS, GCP, and Kubernetes.
-    technologies:
-      - Python
-      - Click
-      - AWS SDK
-    url: "https://github.com/example/infra-cli"
+continuous_training:
+  - id: train_1
+    issuer: Example Issuer
+    date: '2023'
+    name: Sample Course

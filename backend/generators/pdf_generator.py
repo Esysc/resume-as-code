@@ -1,332 +1,131 @@
-"""PDF generation from CV data."""
-
-from typing import Any
-
-from weasyprint import HTML  # type: ignore
-
-
-def _render_social_links(socials: list[dict[str, str]]) -> str:
-    """Render social links as HTML spans."""
-    parts: list[str] = []
-    for s in socials:
-        url = s["url"]
-        platform = s["platform"].capitalize()
-        parts.append(f'<span><a href="{url}">{platform}</a></span>')
-    return "".join(parts)
-
-
-def _render_website_link(website: str) -> str:
-    """Render website link span if present."""
-    return f'<span><a href="{website}">{website}</a></span>' if website else ""
-
-
-def generate_pdf(cv_data: dict[str, Any], output_path: str, language: str = "en") -> None:
-    """Generate PDF from CV data.
-
-    Args:
-        cv_data: Parsed CV data
-        output_path: Path to save PDF
-        language: Language code
-    """
-    # Create minimal HTML for PDF
-    html_content = create_pdf_html(cv_data, language)
-
-    # Generate PDF using WeasyPrint
-    HTML(string=html_content).write_pdf(output_path)  # type: ignore
-
-
-def create_pdf_html(cv_data: dict[str, Any], language: str) -> str:
-    """Create HTML suitable for PDF generation.
-
-    Args:
-        cv_data: CV data (dict)
-        language: Language code
-
-    Returns:
-        HTML string
-    """
-    personal = cv_data["personal"]
-    person: dict[str, Any] = {
-        "name": personal.get("name") or "CV",
-        "email": personal.get("email") or "",
-        "phone": personal.get("phone") or "",
-        "location": personal.get("location") or "",
-        "birth_date": personal.get("birth_date"),
-        "website": personal.get("website", ""),
-        "socials": personal.get("socials", []),
-    }
-    person["birth_date_str"] = str(person["birth_date"]) if person["birth_date"] else ""
-
-    html = f"""<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
-        body {{
-            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            line-height: 1.6;
-            color: #1a1a1a;
-            margin: 0;
-            padding: 50px;
-            max-width: 210mm;
-            background: #ffffff;
-        }}
-
-        .header {{
-            text-align: center;
-            margin-bottom: 40px;
-            padding-bottom: 20px;
-            border-bottom: 3px solid #2563eb;
-        }}
-
-        h1 {{
-            color: #1e293b;
-            margin: 0 0 8px 0;
-            font-size: 32px;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-        }}
-
-        .contact {{
-            color: #64748b;
-            font-size: 14px;
-            font-weight: 500;
-            margin-top: 8px;
-        }}
-
-        .contact p {{
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }}
-
-        h2 {{
-            color: #0f172a;
-            font-size: 18px;
-            font-weight: 600;
-            margin: 35px 0 15px 0;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            border-bottom: 2px solid #e2e8f0;
-            padding-bottom: 8px;
-        }}
-
-        .entry {{
-            margin-bottom: 20px;
-            page-break-inside: avoid;
-        }}
-
-        .entry-header {{
-            font-weight: 600;
-            font-size: 16px;
-            color: #1e293b;
-            margin-bottom: 4px;
-        }}
-
-        .entry-subheader {{
-            font-weight: 500;
-            font-size: 14px;
-            color: #2563eb;
-            margin-bottom: 6px;
-        }}
-
-        .entry-meta {{
-            color: #64748b;
-            font-size: 13px;
-            font-weight: 500;
-            margin-bottom: 8px;
-        }}
-
-        .entry-description {{
-            font-size: 14px;
-            line-height: 1.6;
-            color: #374151;
-            margin: 0;
-        }}
-
-        .skills {{
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-top: 15px;
-        }}
-
-        .skill-category {{
-            font-weight: 600;
-            font-size: 14px;
-            color: #1e293b;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }}
-
-        .skill-items {{
-            font-size: 13px;
-            color: #64748b;
-            line-height: 1.5;
-        }}
-
-        .technologies {{
-            background: #f1f5f9;
-            padding: 8px 12px;
-            border-radius: 6px;
-            margin-top: 8px;
-            display: inline-block;
-        }}
-
-        .technologies span {{
-            background: #2563eb;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 500;
-            margin-right: 6px;
-            margin-bottom: 4px;
-            display: inline-block;
-        }}
-
-        a {{
-            color: #2563eb;
-            text-decoration: none;
-        }}
-
-        a:hover {{
-            text-decoration: underline;
-        }}
-
-        @page {{
-            margin: 25mm 20mm;
-            size: A4;
-        }}
-    </style>
-</head>
-<body>
-    <div class="header">
-            <h1>{person["name"]}</h1>
-        <div class="contact">
-            <p>
-                    {f'<span>{person["email"]}</span>' if person["email"] else ''}
-                    {f'<span>{person["phone"]}</span>' if person["phone"] else ''}
-                    {f'<span>{person["location"]}</span>' if person["location"] else ''}
-                    {f'<span>{person["birth_date_str"]}</span>' if person["birth_date_str"] else ''}
-            </p>
-            <p>
-                    {_render_website_link(person["website"])}
-                    {_render_social_links(person["socials"])}
-            </p>
-        </div>
-    </div>
-
-    <h2>{cv_data['translations'][language]['summary']}</h2>
-    <p>{cv_data.get('summary', '')}</p>
-
-    <h2>{cv_data['translations'][language]['experience']}</h2>
+"""
+PDF generator for CV data using Playwright (browser-based)
+Provides accurate CSS pagination support unlike WeasyPrint.
+Adds document metadata (/Author, /Title, ...) to the rendered PDF.
 """
 
-    for exp in cv_data.get("experience", []):
-        location_str = exp.get("location", "")
-        location_part = f" | {location_str}" if location_str else ""
-        meta = f"{exp['period']}{location_part}"
-        html += f"""
-    <div class="entry">
-        <div class="entry-header">{exp['title']}</div>
-        <div class="entry-subheader">{exp['company']}</div>
-        <div class="entry-meta">
-            {meta}
-        </div>
-        <div class="entry-description">{exp['description']}</div>
-    </div>
-"""
+import asyncio
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Dict
 
-    html += f"""
-    <h2>{cv_data['translations'][language]['education']}</h2>
-"""
+from playwright.async_api import async_playwright
+from pypdf import PdfReader, PdfWriter
 
-    for edu in cv_data.get("education", []):
-        html += f"""
-    <div class="entry">
-        <div class="entry-header">{edu['degree']}</div>
-        <div class="entry-subheader">{edu.get('school', '')}</div>
-        <div class="entry-meta">{edu.get('graduation_year', '')}</div>
-    </div>
-"""
 
-    html += f"""
-    <h2>{cv_data['translations'][language]['skills']}</h2>
-    <div class="skills">
-"""
+async def _generate_pdf_async(html_path: str, output_path: str):
+    """Generate PDF using Playwright (async)."""
+    async with async_playwright() as p:
+        browser = await p.chromium.launch()
+        page = await browser.new_page()
 
+        html_file_url = f"file://{Path(html_path).absolute()}"
+        await page.goto(html_file_url, wait_until="networkidle")
+        await page.emulate_media(media="print")
+
+        # The template declares @page { size: A4; margin: 0 } and handles
+        # its own margins, so the output keeps exact A4 dimensions.
+        await page.pdf(
+            path=output_path,
+            print_background=True,
+            prefer_css_page_size=True,
+        )
+
+        await browser.close()
+
+
+def _pdf_date() -> str:
+    """Return a PDF date string in UTC (D:YYYYMMDDHHMMSSZ00'00')."""
+    return datetime.now(timezone.utc).strftime("D:%Y%m%d%H%M%SZ00'00'")
+
+
+def _subject(summary: str, limit: int = 220) -> str:
+    """Use complete leading sentences for /Subject instead of a hard cut."""
+    text = " ".join(summary.split())
+    sentences = text.split(". ")
+    result = ""
+    for sentence in sentences:
+        candidate = f"{result}. {sentence}" if result else sentence
+        if result and len(candidate) > limit:
+            break
+        result = candidate
+        if len(result) >= limit:
+            break
+    if len(result) < limit and len(sentences) > 1 and not result.endswith("."):
+        result += "."
+    if len(result) > limit:
+        result = result[:limit].rsplit(" ", 1)[0] + "..."
+    return result
+
+
+def _keywords(cv_data: Dict[str, Any]) -> str:
+    """Competency group titles and skills, de-duplicated, as PDF keywords."""
+    keywords = []
+    for group in cv_data.get("competency_groups", []):
+        group_title = group.get("title")
+        if group_title and group_title not in keywords:
+            keywords.append(group_title)
     for skill in cv_data.get("skills", []):
-        html += f"""
-        <div>
-            <div class="skill-category">{skill['category']}</div>
-            <div class="skill-items">{', '.join(skill['items'])}</div>
-        </div>
-"""
+        if skill not in keywords:
+            keywords.append(skill)
+    return ", ".join(keywords)
 
-    html += """
-    </div>
-"""
 
-    if cv_data.get("projects"):
-        html += f"""
-    <h2>{cv_data['translations'][language]['projects']}</h2>
-"""
-        for proj in cv_data.get("projects", []):
-            html += f"""
-    <div class="entry">
-        <div class="entry-header">{proj['title']}</div>
-        <div class="entry-description">{proj['description']}</div>
-"""
-            if proj.get("technologies"):
-                html += f"""
-        <div class="entry-meta">Technologies: {', '.join(proj['technologies'])}
-        </div>
-"""
-            if proj.get("url"):
-                html += f"""
-        <div class="entry-meta"><a href="{proj['url']}">{proj['url']}</a></div>
-"""
-            html += """
-    </div>
-"""
+def _apply_metadata(cv_data: Dict[str, Any], output_path: str) -> None:
+    """Post-process the generated PDF to add consistent document metadata."""
+    personal = cv_data.get("personal", {})
+    name = personal.get("name", "Resume")
+    headline = personal.get("headline") or personal.get("title", "")
+    summary = " ".join(str(cv_data.get("summary", "")).split())
 
-    if cv_data.get("certifications"):
-        html += f"""
-    <h2>{cv_data['translations'][language]['certifications']}</h2>
-"""
-        for cert in cv_data.get("certifications", []):
-            html += f"""
-    <div class="entry">
-        <div class="entry-header">{cert['title']}</div>
-        <div class="entry-subheader">{cert.get('issuer', '')}</div>
-        <div class="entry-meta">{cert.get('issued_date', '')}</div>
-    </div>
-"""
+    metadata = {
+        "/Title": " - ".join(part for part in (name, headline) if part),
+        "/Author": name,
+        "/Subject": _subject(summary),
+        "/Keywords": _keywords(cv_data),
+        "/Creator": "Resume-as-Code",
+        "/Producer": "Resume-as-Code (Playwright/Chromium)",
+        "/CreationDate": _pdf_date(),
+        "/ModDate": _pdf_date(),
+    }
 
-    if cv_data.get("languages"):
-        html += f"""
-    <h2>{cv_data['translations'][language]['languages']}</h2>
-    <div class="skills">
-"""
-        for lang_item in cv_data.get("languages", []):
-            html += f"""
-        <div>
-            <div class="skill-category">{lang_item['name']}</div>
-            <div class="skill-items">{lang_item['level']}</div>
-        </div>
-"""
-        html += """
-    </div>
-"""
+    reader = PdfReader(output_path)
+    writer = PdfWriter()
+    writer.append(reader)
+    writer.add_metadata(metadata)
 
-    html += """
-</body>
-</html>"""
+    temp_path = Path(output_path).with_suffix(".metadata.pdf")
+    with temp_path.open("wb") as output_file:
+        writer.write(output_file)
+    temp_path.replace(output_path)
 
-    return html
+
+def generate_pdf(
+    cv_data: Dict[str, Any],
+    output_path: str,
+    language: str = "en",
+):
+    """
+    Generate PDF file from CV data using Playwright (browser-based)
+
+    Args:
+        cv_data: CV data dictionary (used for PDF metadata)
+        output_path: Path where PDF file should be saved
+        language: Language code (en, fr, etc.)
+    """
+    html_path = Path(output_path).with_suffix(".html")
+
+    if not html_path.exists():
+        message = f"❌ HTML file not found: {html_path}"
+        print(message)
+        raise FileNotFoundError(message)
+
+    try:
+        asyncio.run(_generate_pdf_async(str(html_path), output_path))
+        _apply_metadata(cv_data, output_path)
+        print(f"✓ Generated PDF: {output_path} ({language.upper()}, via Playwright/Chromium)")
+    except Exception as e:
+        print(f"❌ PDF generation failed: {e}")
+        print("💡 Ensure Playwright browsers are installed:")
+        print("   playwright install chromium")
+        raise

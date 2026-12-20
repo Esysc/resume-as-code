@@ -1,89 +1,107 @@
 """
-Basic tests for CV generation functionality.
+Tests for the PDF pipeline (print HTML + headless browser rendering).
 """
 
 import tempfile
 from pathlib import Path
 
-from backend.generators.pdf_generator import create_pdf_html, generate_pdf
+from pypdf import PdfReader
+
+from backend.generators.html_generator import generate_html
+from backend.generators.pdf_generator import generate_pdf
 from backend.parsers.schema import validate_cv
-from backend.parsers.yaml_parser import parse_cv_file, parse_cv_with_base
+from backend.parsers.yaml_parser import load_translations, parse_cv_with_base
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+CV_DATA_DIR = PROJECT_ROOT / "cv-data"
+
+# Section titles the print template renders as a heading
+RENDERED_SECTIONS = (
+    "competency_groups",
+    "skills",
+    "experiences",
+    "education_certifications",
+    "recent_projects",
+    "languages",
+    "certifications",
+    "continuous_training",
+)
 
 
-def test_pdf_generation():
-    """Test that PDF generation works for all available languages."""
-    cv_data_dir = Path(__file__).parent.parent / "cv-data"
-
-    # Load UI translations
-    ui_translations_file = cv_data_dir / "ui_translations.yml"
-    ui_translations = parse_cv_file(str(ui_translations_file))
-
-    # Discover available CV files dynamically
-    cv_files = list(cv_data_dir.glob("cv_*.yml"))
-    assert len(cv_files) > 0, "No CV files found in cv-data directory"
-
-    for cv_file in cv_files:
-        # Extract language code from filename (cv_en.yml -> en)
-        lang = cv_file.stem.replace("cv_", "")
-
-        # Parse CV data (merge with base for non-English files)
-        cv_data = parse_cv_with_base(str(cv_file))
-        cv_data = validate_cv(cv_data).model_dump()
-        cv_data["translations"] = ui_translations
-
-        # Generate PDF HTML
-        html_content = create_pdf_html(cv_data, lang)
-
-        # Check that HTML contains expected elements
-        assert "<!DOCTYPE html>" in html_content
-        assert cv_data["personal"]["name"] in html_content
-        assert "Inter" in html_content  # Check for professional font
-
-        # Generate actual PDF to temp file
-        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as f:
-            pdf_path = f.name
-
-        generate_pdf(cv_data, pdf_path, lang)
-        pdf_file = Path(pdf_path)
-        assert pdf_file.exists(), f"PDF file was not generated for {lang}"
-        assert pdf_file.stat().st_size > 0, f"PDF file is empty for {lang}"
-        pdf_file.unlink()  # Clean up
-
-        print(f"✓ PDF generation test passed for {lang.upper()}")
+def _cv_data(language: str):
+    """Validated CV data of one sample language."""
+    return validate_cv(
+        parse_cv_with_base(str(CV_DATA_DIR / f"cv_{language}.yml"))
+    ).model_dump()
 
 
-def test_pdf_styling():
-    """Test that PDF has professional styling."""
-    cv_data_dir = Path(__file__).parent.parent / "cv-data"
+def test_available_languages():
+    """Sample data ships one file per language, English first."""
+    languages = sorted(
+        path.stem.split("_")[1]
+        for path in CV_DATA_DIR.glob("cv_*.yml")
+        if "_" in path.stem
+    )
+    assert languages == ["en", "fr"], f"Unexpected languages: {languages}"
 
-    # Load UI translations
-    ui_translations_file = cv_data_dir / "ui_translations.yml"
-    ui_translations = parse_cv_file(str(ui_translations_file))
 
-    # Use first available CV file
-    cv_files = list(cv_data_dir.glob("cv_*.yml"))
-    assert len(cv_files) > 0, "No CV files found"
-    cv_file = cv_files[0]
-    lang = cv_file.stem.replace("cv_", "")
+def test_print_html_renders_every_language():
+    """The print template renders for every language without leftovers."""
+    for language in ("en", "fr"):
+        cv_data = _cv_data(language)
+        html = generate_html(cv_data, language)
+        labels = load_translations()[language]["sections"]
 
-    cv_data = parse_cv_with_base(str(cv_file))
-    cv_data = validate_cv(cv_data).model_dump()
-    cv_data["translations"] = ui_translations
+        assert "<!DOCTYPE html>" in html
+        assert cv_data["personal"]["name"] in html
+        assert cv_data["summary"] in html
+        for key in RENDERED_SECTIONS:
+            assert labels[key] in html, f"missing section: {labels[key]}"
+        # nothing left unrendered
+        assert "{{" not in html
+        assert "{%" not in html
+        print(f"\u2132 print HTML ok for {language.upper()}")
 
-    html_content = create_pdf_html(cv_data, lang)
 
-    # Check for professional styling elements
-    assert "font-family: 'Inter'" in html_content
-    assert "#2563eb" in html_content  # Professional blue color
-    assert "text-align: center" in html_content  # Centered header
-    # Header underline
-    assert "border-bottom: 3px solid #2563eb" in html_content
-    assert "page-break-inside: avoid" in html_content  # Page break control
+def test_pdf_metadata_and_layout():
+    """Generated PDFs carry document metadata and fit on one page."""
+    for language in ("en", "fr"):
+        cv_data = _cv_data(language)
 
-    print("✓ PDF styling test passed")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pdf_path = Path(tmpdir) / f"cv_{language}.pdf"
+            # the renderer prints the sibling HTML file of the PDF
+            (Path(tmpdir) / f"cv_{language}.html").write_text(
+                generate_html(cv_data, language), encoding="utf-8"
+            )
+            generate_pdf(cv_data, str(pdf_path), language)
+
+            assert pdf_path.exists(), f"No PDF generated for {language}"
+            assert pdf_path.stat().st_size > 1000, "PDF looks empty"
+
+            reader = PdfReader(str(pdf_path))
+            meta = reader.metadata
+            assert meta.title == f'{cv_data["personal"]["name"]} - {cv_data["personal"]["headline"]}'
+            assert meta.author == cv_data["personal"]["name"]
+            assert meta.creator == "Resume-as-Code"
+            assert meta.producer.startswith("Resume-as-Code")
+            assert meta.subject
+            assert len(reader.pages) == 1, f"{language} PDF does not fit one page"
+        print(f"\u2132 PDF metadata ok for {language.upper()}")
+
+
+def test_print_html_uses_language_labels():
+    """The French print layout uses French labels, not the English ones."""
+    cv_data = _cv_data("fr")
+    html = generate_html(cv_data, "fr")
+
+    assert "Experience professionnelle" in html
+    assert "Work Experience" not in html
 
 
 if __name__ == "__main__":
-    test_pdf_generation()
-    test_pdf_styling()
-    print("✅ All PDF tests passed!")
+    test_available_languages()
+    test_print_html_renders_every_language()
+    test_pdf_metadata_and_layout()
+    print_html_uses_language_labels()
+    print("\u276f All PDF tests passed!")

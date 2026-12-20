@@ -1,90 +1,123 @@
 """CV data schema validation."""
 
-from datetime import date
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
-class SocialLink(BaseModel):
-    """Social link entry."""
+class Location(BaseModel):
+    """Structured location (rendered as "city, region" in the layout)."""
 
-    platform: str
-    url: str
+    city: str
+    region: Optional[str] = None
+    street: Optional[str] = None
+    postal_code: Optional[str] = None
 
 
-class PersonalInfo(BaseModel):
-    """Personal information section."""
+class Personal(BaseModel):
+    """Personal header block: name, role and contact details."""
 
     name: str
-    email: EmailStr
+    title: str
+    headline: Optional[str] = None
+    location: Location
     phone: Optional[str] = None
-    location: Optional[str] = None
-    birth_date: Optional[date] = None
-    website: Optional[str] = None
-    socials: Optional[List[SocialLink]] = []
+    email: Optional[EmailStr] = None
+    linkedin: Optional[str] = None
+    github: Optional[str] = None
+
+
+class Highlight(BaseModel):
+    """Achievement bullet; the optional label is rendered in bold."""
+
+    text: str
+    label: Optional[str] = None
+
+
+class CompetencyGroup(BaseModel):
+    """Group of competencies rendered as one row in the skills table."""
+
+    id: str
+    title: str
+    items: List[str] = Field(default_factory=list)
 
 
 class Experience(BaseModel):
     """Work experience entry."""
 
-    id: str
-    company: str
     title: str
+    company: str
+    location: str
     period: str
-    location: Optional[str] = None
-    technologies: Optional[List[str]] = []
-    description: str
+    description: Optional[str] = None
+    highlights: List[Highlight] = Field(default_factory=list)
+    environment: Optional[str] = None
+    technologies: List[str] = Field(default_factory=list)
 
 
 class Education(BaseModel):
     """Education entry."""
 
-    id: str
     degree: str
-    school: Optional[str] = None
-    graduation_year: Optional[int] = None
+    institution: str
+    location: Optional[str] = None
+    period: Optional[str] = None
     description: Optional[str] = None
 
 
-class Skill(BaseModel):
-    """Skill entry."""
+class Language(BaseModel):
+    """Spoken language and proficiency level."""
 
-    category: str
-    items: List[str]
+    id: Optional[str] = None
+    language: str
+    level: str
 
 
 class Certification(BaseModel):
-    """Certification entry."""
+    """Professional certification entry."""
 
-    id: str
-    title: str
-    issuer: str
-    issued_date: Optional[date] = None
-    expires_date: Optional[date] = None
+    id: Optional[str] = None
+    name: str
+    issuer: Optional[str] = None
+    date: Optional[str] = None
+
+
+class Training(BaseModel):
+    """Continuous training / course entry."""
+
+    id: Optional[str] = None
+    name: str
+    issuer: Optional[str] = None
+    date: Optional[str] = None
 
 
 class Project(BaseModel):
-    """Project entry."""
+    """Personal project entry (rendered in the project cards)."""
 
     id: str
-    title: str
-    technologies: Optional[List[str]] = []
+    name: str
     description: str
-    url: Optional[str] = None
+    date: Optional[str] = None
+    repository: Optional[str] = None
+    technologies: List[str] = Field(default_factory=list)
 
 
 class CVData(BaseModel):
     """Complete CV data structure."""
 
-    personal: PersonalInfo
+    personal: Personal
     summary: str
-    experience: List[Experience]
-    education: List[Education]
-    skills: List[Skill]
-    certifications: Optional[List[Certification]] = []
-    languages: Optional[List[Dict[str, str]]] = []
-    projects: Optional[List[Project]] = []
+    competency_groups: List[CompetencyGroup] = Field(default_factory=list)
+    experience: List[Experience] = Field(default_factory=list)
+    education: List[Education] = Field(default_factory=list)
+    skills: List[str] = Field(default_factory=list)
+    languages: List[Language] = Field(default_factory=list)
+    certifications: List[Certification] = Field(default_factory=list)
+    continuous_training: List[Training] = Field(default_factory=list)
+    personal_projects: List[Project] = Field(default_factory=list)
+
+    # Unknown keys are kept (they may be used by custom templates)
+    model_config = ConfigDict(extra="allow")
 
 
 def validate_cv(data: Dict[str, Any]) -> CVData:

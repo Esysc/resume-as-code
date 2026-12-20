@@ -1,119 +1,460 @@
 <!DOCTYPE html>
-<html lang="{{ lang }}">
+<html lang="{{ language }}">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ cv['personal']['name'] }} - CV</title>
+    <title>{{ cv.personal.name }} - {{ cv.personal.headline or cv.personal.title }}</title>
     <style>
+        @page {
+            size: A4;
+            margin: 78.5pt 70pt 80pt 70pt;
+        }
+
+        :root {
+            --navy: #1e3a8a;
+            --text: #374151;
+            --strong: #1f2937;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --soft-border: #eef1f5;
+            --panel: #f8fafc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
         body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            color: #333;
+            background: #ffffff;
+            color: var(--text);
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 8.58pt;
+            line-height: 1.42;
+            -webkit-font-smoothing: antialiased;
         }
-        h1 { color: #2563eb; }
-        h2 { color: #1e40af; margin-top: 30px; }
-        .contact { color: #666; font-size: 0.9em; }
-        .experience, .education, .skills, .certifications {
-            margin-bottom: 20px;
+
+        .cv {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 78.5pt 70pt 80pt;
+            background: #ffffff;
         }
-        .experience h3, .education h3 {
-            margin-bottom: 5px;
+
+        a {
+            color: var(--navy);
+            text-decoration: none;
+        }
+
+        /* Header: name + headline on the left, contact stack on the right */
+        .header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14pt;
+            padding-bottom: 8pt;
+            border-bottom: 0.9pt solid var(--navy);
+        }
+
+        .header-left {
+            flex: 1;
+            min-width: 0;
+        }
+
+        h1 {
+            color: var(--navy);
+            font-size: 19pt;
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.005em;
+        }
+
+        .headline {
+            color: var(--navy);
+            font-size: 9.93pt;
+            font-weight: 700;
+            line-height: 1.42;
+            margin-top: 7.4pt;
+        }
+
+        .contact-right {
+            flex-shrink: 0;
+            text-align: right;
+            color: var(--text);
+            font-size: 7.94pt;
+            line-height: 1.45;
+            white-space: nowrap;
+        }
+
+        .contact-right a {
+            color: var(--navy);
+        }
+
+        /* Profile panel */
+        .profile-panel {
+            margin-top: 8pt;
+            padding: 5.3pt 10pt 7.5pt 7pt;
+            border-left: 3pt solid var(--navy);
+            background: var(--panel);
+            color: var(--text);
+            font-size: 8.4pt;
+            line-height: 1.42;
+            text-align: justify;
+        }
+
+        /* Section headings */
+        .section {
+            margin-top: 8pt;
+        }
+
+        .section-title {
+            color: var(--navy);
+            font-size: 9.93pt;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+            line-height: 1.15;
+            text-transform: uppercase;
+            padding-bottom: 3pt;
+            margin-bottom: 6pt;
+            border-bottom: 0.8pt solid var(--soft-border);
+            break-after: avoid;
+            page-break-after: avoid;
+        }
+
+        /* Competencies: label column + content column */
+        .competency-table {
+            width: 100%;
+        }
+
+        .competency-row {
+            display: grid;
+            grid-template-columns: 131pt 1fr;
+            padding: 2.5pt 0 2.5pt 3.4pt;
+            border-bottom: 0.8pt solid var(--soft-border);
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .competency-label {
+            color: var(--navy);
+            font-size: 8.12pt;
+            font-weight: 700;
+            line-height: 1.42;
+            padding-right: 8pt;
+        }
+
+        .competency-text {
+            color: var(--strong);
+            font-size: 8.12pt;
+            line-height: 1.42;
+        }
+
+        .competency-text p {
+            margin: 0;
+        }
+
+        /* Experience */
+        .experience-item {
+            margin-bottom: 9pt;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .experience-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .exp-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 2pt;
+        }
+
+        .exp-heading {
+            flex: 1;
+            min-width: 0;
+            line-height: 1.36;
+        }
+
+        .exp-title {
+            color: var(--strong);
+            font-size: 9.03pt;
+            font-weight: 700;
+        }
+
+        .exp-separator {
+            color: var(--text);
+            font-size: 8.58pt;
+            font-weight: 400;
+        }
+
+        .exp-company {
+            color: var(--navy);
+            font-size: 8.58pt;
+            font-weight: 700;
+        }
+
+        .exp-location {
+            color: var(--text);
+            font-size: 8.58pt;
+            font-weight: 400;
+        }
+
+        .exp-period {
+            flex-shrink: 0;
+            color: var(--strong);
+            font-size: 7.94pt;
+            font-weight: 700;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .highlights {
+            list-style: none;
+            margin: 1pt 0 0;
+            padding: 0;
+        }
+
+        .highlights li {
+            position: relative;
+            padding-left: 10.2pt;
+            margin-bottom: 1.6pt;
+            color: var(--strong);
+            font-size: 8.58pt;
+            line-height: 1.42;
+        }
+
+        .highlights li:last-child {
+            margin-bottom: 0;
+        }
+
+        .highlights li::before {
+            content: "\2022";
+            position: absolute;
+            left: 4.6pt;
+            color: var(--text);
+        }
+
+        .highlights strong {
+            font-weight: 700;
+        }
+
+        .environment {
+            margin-top: 2.2pt;
+            color: #4b5f8a;
+            font-size: 7.49pt;
+            font-style: italic;
+            line-height: 1.3;
+        }
+
+        .environment strong {
+            font-weight: 400;
+        }
+
+        /* Bottom two-column block */
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 15pt;
+            align-items: start;
+            margin-top: 17.5pt;
+        }
+
+        .footer-grid .section {
+            margin-top: 0;
+        }
+
+        .footer-grid .section + .section {
+            margin-top: 13pt;
+        }
+
+        .entry {
+            margin-bottom: 4.5pt;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .entry-title {
+            color: var(--strong);
+            font-size: 8.31pt;
+            font-weight: 700;
+            line-height: 1.36;
+        }
+
+        .entry-meta {
+            color: var(--text);
+            font-size: 7.94pt;
+            line-height: 1.4;
+        }
+
+        .language-line {
+            color: var(--text);
+            font-size: 7.94pt;
+            line-height: 1.42;
+        }
+
+        .language-line strong {
+            color: var(--strong);
+            font-weight: 700;
+        }
+
+        .project-line {
+            color: var(--strong);
+            font-size: 8.03pt;
+            line-height: 1.42;
+            margin-bottom: 1.7pt;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        .project-line:last-child {
+            margin-bottom: 0;
+        }
+
+        .project-line strong {
+            font-weight: 700;
+        }
+
+        @media screen {
+            html,
+            body {
+                background: #eef2f7;
+                padding: 24px 12px;
+            }
+
+            .cv {
+                margin: 0 auto;
+                box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+            }
+        }
+
+        @media print {
+            html,
+            body {
+                background: #ffffff;
+                padding: 0;
+            }
+
+            .cv {
+                width: auto;
+                min-height: auto;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>{{ cv['personal']['name'] }}</h1>
-    <div class="contact">
-        <p>{{ cv['personal']['email'] }}{% if cv['personal']['phone'] %} | {{ cv['personal']['phone'] }}{% endif %}{% if cv['personal']['location'] %} | {{ cv['personal']['location'] }}{% endif %}{% if cv['personal']['birth_date'] %} | {{ cv['personal']['birth_date'] }}{% endif %}</p>
+    <div class="cv">
+        <header class="header">
+            <div class="header-left">
+                <h1>{{ cv.personal.name }}</h1>
+                <div class="headline">{{ cv.personal.headline or cv.personal.title }}</div>
+            </div>
+            <div class="contact-right">
+                <div>{{ cv.personal.location.city }}, {{ cv.personal.location.region }}</div>
+                {% if cv.personal.phone %}<div>{{ cv.personal.phone }}</div>{% endif %}
+                {% if cv.personal.email %}<div><a href="mailto:{{ cv.personal.email }}">{{ cv.personal.email }}</a></div>{% endif %}
+                {% if cv.personal.linkedin or cv.personal.github %}
+                <div>
+                    {% if cv.personal.linkedin %}<a href="{{ cv.personal.linkedin }}" target="_blank" rel="noopener noreferrer">{{ cv.personal.linkedin | short_url }}</a>{% endif %}
+                    {% if cv.personal.linkedin and cv.personal.github %} | {% endif %}
+                    {% if cv.personal.github %}<a href="{{ cv.personal.github }}" target="_blank" rel="noopener noreferrer">{{ cv.personal.github | short_url }}</a>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <div class="profile-panel">{{ cv.summary }}</div>
+
+        <section class="section" data-section="competency-groups">
+            <h2 class="section-title">{{ t.sections.competency_groups }}</h2>
+            <div class="competency-table">
+                {% for group in cv.competency_groups %}
+                <div class="competency-row">
+                    <div class="competency-label">{{ group.title }}</div>
+                    <div class="competency-text">
+                        <p>{% for item in group['items'] %}{{ item }}{% if not loop.last %} {% endif %}{% endfor %}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="section" data-section="experiences">
+            <h2 class="section-title">{{ t.sections.experiences }}</h2>
+            {% for exp in cv.experience %}
+            <div class="experience-item">
+                <div class="exp-head">
+                    <div class="exp-heading">
+                        <span class="exp-title">{{ exp.title }}</span>
+                        <span class="exp-separator"> — </span>
+                        <span class="exp-company">{{ exp.company }}</span>{% if exp.location %}<span class="exp-location">, {{ exp.location }}</span>{% endif %}
+                    </div>
+                    <div class="exp-period">{{ exp.period | replace(' - ', ' – ') }}</div>
+                </div>
+                {% if exp.highlights %}
+                <ul class="highlights">
+                    {% for highlight in exp.highlights %}
+                    <li>{% if highlight.label %}<strong>{{ highlight.label }}{{ ' :' if language == 'fr' else ':' }}</strong> {% endif %}{{ highlight.text }}</li>
+                    {% endfor %}
+                </ul>
+                {% elif exp.description %}
+                <div class="highlights"><span>{{ exp.description }}</span></div>
+                {% endif %}
+                {% if exp.environment %}
+                <div class="environment">{{ t.fields.environment }}{{ ' :' if language == 'fr' else ':' }} {{ exp.environment }}</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+
+        <div class="footer-grid">
+            <div>
+                <section class="section" data-section="education-certifications">
+                    <h2 class="section-title">{{ t.sections.education_certifications }}</h2>
+                    {% for cert in cv.certifications %}
+                    <div class="entry">
+                        <div class="entry-title">{{ cert.name }}</div>
+                        <div class="entry-meta">{{ cert.issuer }} ({{ cert.date }})</div>
+                    </div>
+                    {% endfor %}
+                    <div class="entry">
+                        <div class="entry-title">{{ t.sections.continuous_training_title }}</div>
+                        <div class="entry-meta">{% for training in cv.continuous_training %}{{ training.name }} ({{ training.issuer }}, {{ training.date }}){% if not loop.last %} &bull; {% endif %}{% endfor %}</div>
+                    </div>
+                    {% for edu in cv.education %}
+                    <div class="entry">
+                        <div class="entry-title">{{ edu.degree }}</div>
+                        <div class="entry-meta">{{ edu.institution }}{% if edu.location %}, {{ edu.location }}{% endif %} ({{ edu.period | replace(' - ', ' – ') }})</div>
+                    </div>
+                    {% endfor %}
+                </section>
+
+                <section class="section" data-section="languages">
+                    <h2 class="section-title">{{ t.sections.languages }}</h2>
+                    {% for lang in cv.languages %}
+                    <div class="language-line"><strong>{{ lang.language }}{{ ' :' if language == 'fr' else ':' }}</strong> {{ lang.level }}</div>
+                    {% endfor %}
+                </section>
+            </div>
+
+            <div>
+                <section class="section" data-section="projects">
+                    <h2 class="section-title">{{ t.sections.recent_projects }}</h2>
+                    {% for project in cv.personal_projects %}
+                    <div class="project-line"><strong>{{ project.name }} ({{ project.date }}){{ ' :' if language == 'fr' else ':' }}</strong> {{ project.description }}</div>
+                    {% endfor %}
+                </section>
+            </div>
+        </div>
     </div>
-
-    {% if cv['summary'] %}
-    <h2>Summary</h2>
-    <p>{{ cv['summary'] }}</p>
-    {% endif %}
-
-    {% if cv['experience'] %}
-    <h2 id="experience">{{ cv['translations'][lang].experience }}</h2>
-    {% for exp in cv['experience'] %}
-    <div class="experience">
-        <h3>{{ exp['title'] }} at {{ exp['company'] }}</h3>
-        <p><em>{{ exp['period'] }}{% if exp['location'] %} | {{ exp['location'] }}{% endif %}</em></p>
-        {% if exp['technologies'] %}
-        <p><strong>Technologies:</strong> {{ exp['technologies'] | join(', ') }}</p>
-        {% endif %}
-        <p>{{ exp['description'] }}</p>
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% if cv['education'] %}
-    <h2 id="education">{{ cv['translations'][lang].education }}</h2>
-    {% for edu in cv['education'] %}
-    <div class="education">
-        <h3>{{ edu['degree'] }}</h3>
-        <p><em>{{ edu['school'] }}{% if edu['graduation_year'] %} | {{ edu['graduation_year'] }}{% endif %}</em></p>
-        {% if edu['description'] %}
-        <p>{{ edu['description'] }}</p>
-        {% endif %}
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% if cv['skills'] %}
-    <h2 id="skills">{{ cv['translations'][lang].skills }}</h2>
-    {% for skill in cv['skills'] %}
-    <div class="skills">
-        <h3>{{ skill['category'] }}</h3>
-        <ul>
-        {% for item in skill['items'] %}
-            <li>{{ item }}</li>
-        {% endfor %}
-        </ul>
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% if cv['projects'] %}
-    <h2 id="projects">{{ cv['translations'][lang].projects }}</h2>
-    {% for proj in cv['projects'] %}
-    <div class="projects">
-        <h3>{{ proj['title'] }}</h3>
-        {% if proj['technologies'] %}
-        <p><strong>Technologies:</strong> {{ proj['technologies'] | join(', ') }}</p>
-        {% endif %}
-        <p>{{ proj['description'] }}</p>
-        {% if proj['url'] %}
-        <p><a href="{{ proj['url'] }}">{{ proj['url'] }}</a></p>
-        {% endif %}
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% if cv['certifications'] %}
-    <h2 id="certifications">{{ cv['translations'][lang].certifications }}</h2>
-    {% for cert in cv['certifications'] %}
-    <div class="certifications">
-        <h3>{{ cert['title'] }}</h3>
-        <p><em>{{ cert['issuer'] }}</em></p>
-        {% if cert.issued_date %}
-        <p>Issued: {{ cert.issued_date }} {% if cert.expires_date %} | Expires: {{ cert.expires_date }}{% endif %}</p>
-        {% endif %}
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% if cv['languages'] %}
-    <h2>Languages</h2>
-    <ul>
-    {% for lang_item in cv['languages'] %}
-        <li>{{ lang_item['name'] }} - {{ lang_item['level'] }}</li>
-    {% endfor %}
-    </ul>
-    {% endif %}
-
-
 </body>
 </html>

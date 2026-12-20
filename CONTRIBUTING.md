@@ -18,8 +18,8 @@ Please be respectful and constructive. We're building a welcoming community.
 ### 1. Fork the Repository
 
 ```bash
-git clone https://github.com/YOUR_FORK/cv-as-code.git
-cd cv-as-code
+git clone https://github.com/YOUR_FORK/resume-as-code.git
+cd resume-as-code
 ```
 
 ### 2. Create a Feature Branch
@@ -59,16 +59,26 @@ def generate_html(cv_data: dict) -> str:
 #### JavaScript/React (Frontend)
 
 ```javascript
-// Use functional components with hooks
-export function LanguageSelector({ currentLang, onLangChange }) {
+// Components take a props object and return markup
+export default function Skills({ skills, groups, title }) {
   return (
-    <select value={currentLang} onChange={(e) => onLangChange(e.target.value)}>
-      <option value="en">English</option>
-      <option value="fr">Français</option>
-    </select>
+    <section id="skills" className="section">
+      <h2 className="section-title">{title}</h2>
+      {/* ... */}
+    </section>
   );
 }
 ```
+
+#### Labels and Layout
+
+- UI labels belong to `backend/translations.yml`, one block per language,
+  never to the resume data.
+- The print template (`backend/templates/cv.html`) and the web components
+  (`web/src/components/`) mirror each other: when a section changes, change
+  both, and update `web/src/styles/App.css` accordingly.
+- Resume data belongs in `cv-data/cv_<language>.yml` and must be validated
+  by `backend/parsers/schema.py`.
 
 #### Documentation
 
@@ -80,16 +90,16 @@ export function LanguageSelector({ currentLang, onLangChange }) {
 ### 4. Test Your Changes
 
 ```bash
-# Backend tests
-cd backend
-pytest tests/
+# Backend tests (from the repository root)
+make test
 
-# Frontend tests
-cd ../web
-npm test
+# Frontend checks
+cd web
+npm run lint
+npm run format
 
 # Manual testing
-python backend/generate.py
+make generate
 cd web && npm run dev
 ```
 
@@ -132,7 +142,7 @@ Then open a PR on GitHub with:
 Before submitting, ensure:
 
 - [ ] Code follows project style
-- [ ] Tests pass (`pytest` + `npm test`)
+- [ ] Tests pass (`make test` + `pre-commit run --all-files`)
 - [ ] Documentation is updated
 - [ ] No breaking changes (or clear migration guide)
 - [ ] Commit messages are clear
@@ -143,18 +153,20 @@ Before submitting, ensure:
 ### Backend
 
 ```bash
-cd backend
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-pip install -r requirements-dev.txt
+pip install -r backend/requirements.txt
+pip install pytest pylint pre-commit
+
+# Browser used to print the PDFs
+playwright install chromium
 ```
 
 ### Frontend
 
 ```bash
 cd web
-nvm use 18  # Use Node 18+
+nvm use 24  # the version used by CI and the pre-commit hooks
 npm install
 npm run dev
 ```
@@ -162,14 +174,14 @@ npm run dev
 ### Running Tests
 
 ```bash
-# Backend
-cd backend && pytest tests/ -v
-
-# Frontend
-cd web && npm test
-
-# Full test suite
+# Full backend test suite (from the repository root)
 make test
+
+# A single test file
+pytest tests/test_pdf_generation.py -v
+
+# Frontend checks
+cd web && npm run lint
 ```
 
 ## Areas We Need Help With
@@ -191,13 +203,19 @@ backend/templates/
 Add translations for new languages:
 
 ```yaml
-# cv-data/cv_es.yml
-personal:
-  name: Tu Nombre
-  email: tu@email.com
+# cv-data/cv_es.yml - only the translated fields
+summary: >-
+  Kurzprofil in Spanish, two or three lines.
 
-# Update backend/parsers/schema.py to support es
+experience:
+  - id: exp_1
+    title: Engineer Senior de la Plateforme
 ```
+
+Also add a `es:` block to `backend/translations.yml` with the UI labels, and
+register the language in `AVAILABLE_LANGUAGES` in `web/src/utils/cv-data.js`.
+The schema itself does not change per language: see README > "Add a
+Language".
 
 ### 📝 Documentation
 
@@ -208,7 +226,7 @@ personal:
 
 ### 🐛 Known Issues
 
-See [Issues](https://github.com/YOUR_USERNAME/cv-as-code/issues)
+See [Issues](https://github.com/Esysc/resume-as-code/issues)
 for bugs we're aware of.
 
 ## Questions?
