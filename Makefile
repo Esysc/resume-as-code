@@ -1,6 +1,14 @@
 # Makefile for Resume-as-Code
 
-.PHONY: help install dev build test clean generate lint
+VENV := venv
+
+# Prefer the local virtualenv when it exists (CI installs into the interpreter
+# directly, so the plain commands are used there). Evaluated when a recipe runs,
+# so `make install` uses the interpreter it has just created.
+PYTHON = $(if $(wildcard $(VENV)/bin/python),$(VENV)/bin/python,python)
+PIP = $(PYTHON) -m pip
+
+.PHONY: help install venv dev build test clean generate lint
 
 help:
 	@echo "Resume-as-Code - Development Tasks"
@@ -10,6 +18,7 @@ help:
 	@echo "Targets:"
 	@echo "  help      Show this help message"
 	@echo "  install   Install all dependencies"
+	@echo "  venv      Create the local virtualenv (venv/)"
 	@echo "  generate  Generate CV outputs (HTML/JSON/PDF)"
 	@echo "  dev       Start development server"
 	@echo "  build     Build production app"
@@ -17,24 +26,27 @@ help:
 	@echo "  clean     Remove generated files"
 	@echo "  lint      Lint code"
 
-install:
-	pip install -r backend/requirements.txt
-	playwright install chromium
-	pip install -U pylint
+venv:
+	@test -d $(VENV) || python3 -m venv $(VENV)
+
+install: venv
+	$(PIP) install -r backend/requirements.txt
+	$(PYTHON) -m playwright install chromium
+	$(PIP) install -U pylint
 	cd web && npm install
 
 generate:
-	python backend/generate.py
+	$(PYTHON) backend/generate.py
 
 dev:
 	cd web && npm run dev
 
 build:
-	python backend/generate.py
+	$(PYTHON) backend/generate.py
 	cd web && npm run build
 
 test:
-	pytest tests/ -v
+	$(PYTHON) -m pytest tests/ -v
 
 clean:
 	rm -rf dist/
@@ -43,7 +55,7 @@ clean:
 	find . -type f -name "*.pyc" -delete
 
 lint:
-	python -m pylint backend/**/*.py
+	$(PYTHON) -m pylint backend/**/*.py
 	cd web && npm run lint
 
 .DEFAULT_GOAL := help

@@ -76,7 +76,7 @@ repos:
       # Validate CV YAML schema
       - id: validate-cv-yaml
         name: Validate CV YAML files
-        entry: bash -c 'export PYTHONPATH=$(pwd) && python hooks/validate_cv.py'
+        entry: bash -c 'PY=$(test -x venv/bin/python && echo venv/bin/python || echo python) && PYTHONPATH=$(pwd) "$PY" hooks/validate_cv.py'
         language: system
         files: ^cv-data/.*\.ya?ml$
         pass_filenames: false

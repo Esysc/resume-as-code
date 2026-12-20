@@ -3,13 +3,17 @@
 Parses YAML CV data and generates HTML, JSON, and PDF outputs.
 """
 
+import sys
 from pathlib import Path
 
-from backend.generators.html_generator import generate_html
-from backend.generators.json_generator import generate_json, generate_public_json
-from backend.generators.pdf_generator import generate_pdf
-from backend.parsers.schema import validate_cv
-from backend.parsers.yaml_parser import get_language_from_filename, parse_cv_with_base
+# Make the repository root importable: this script is run directly.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from backend.generators.html_generator import generate_html  # noqa: E402
+from backend.generators.json_generator import generate_json, generate_public_json  # noqa: E402
+from backend.generators.pdf_generator import generate_pdf  # noqa: E402
+from backend.parsers.schema import validate_cv  # noqa: E402
+from backend.parsers.yaml_parser import get_language_from_filename, parse_cv_with_base  # noqa: E402
 
 
 def main():
